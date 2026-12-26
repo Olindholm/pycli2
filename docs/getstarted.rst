@@ -105,7 +105,8 @@ Pass :code:`--outs json` to print the result as JSON, so that another program ca
   models, paths, dates, sets, and more.
 - What the function prints goes to stderr instead, so that **stdout only has the JSON**. This applies to
   everything written to Python's :code:`sys.stdout`, but **output from subprocesses is not redirected**.
-  Capture it, or pass :code:`stdout=sys.stderr` to :code:`subprocess.run`.
+  Capture it, or pass :code:`stdout=sys.stderr` to :code:`subprocess.run`. Logging handlers that were created
+  with :code:`sys.stdout` before :code:`pycli2.run` are not redirected either, so let them write to stderr.
 - If the result cannot be encoded, an error on stderr says that the function completed, and the exit status
   is 1.
 
@@ -115,7 +116,8 @@ Pass :code:`--outs json` to print the result as JSON, so that another program ca
 Logging
 -------
 
-Functions can log with the standard `logging <https://docs.python.org/3/library/logging.html>`__ module. Every CLI has flags for how much of it is shown:
+Functions can log with the standard `logging <https://docs.python.org/3/library/logging.html>`__ module.
+Every CLI has flags for how much of it is shown:
 
 .. list-table::
    :header-rows: 1
@@ -144,16 +146,12 @@ At most one of them can be passed, and it must be before the function name:
    WARNING:root:a.txt already exists
    $ python download.py -q download --file a.txt
 
-Functions can still have parameters named :code:`verbose` and :code:`quiet`, whose flags are passed after the
-function name.
-
 The flags set the level of the root logger, and add a handler that writes to stderr if there is none. This
 means that:
 
 - **Logs from third-party libraries are also shown** with :code:`-v` and :code:`-vv`.
 - What the function prints, and its result, are not affected.
 - Without any of the flags, logging is not touched, so your own configuration of it applies.
-
 
 
 Help

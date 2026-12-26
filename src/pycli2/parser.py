@@ -36,6 +36,9 @@ BANNED_KEYWORDS = (FUNC_DEST,)
 OutputFormat = Literal["text", "json"]
 """How the result of the function is printed."""
 
+DEFAULT_OUTPUT_FORMAT: OutputFormat = "text"
+"""How the result is printed if the CLI user does not choose."""
+
 OUTPUT_FORMAT_DEST = "output format"
 """Name which the output format is stored as. No parameter can have it, as it contains a space."""
 
@@ -98,7 +101,7 @@ def parse_func_args(
         action=BaseArgumentAction,
         dest=OUTPUT_FORMAT_DEST,
         choices=get_args(OutputFormat),
-        help="how to print the result (default: text)",
+        help=f"how to print the result (default: {DEFAULT_OUTPUT_FORMAT})",
     )
     _add_log_level_flags(rootparser)
     if version is not None:
@@ -179,7 +182,7 @@ def parse_func_args(
         message = errors[0] if len(errors) == 1 else "\n  ".join(["invalid arguments:", *errors])
         subparser.choices[name].error(message)
 
-    return func, kwargs, cliargs.get(OUTPUT_FORMAT_DEST, "text")
+    return func, kwargs, cliargs.get(OUTPUT_FORMAT_DEST, DEFAULT_OUTPUT_FORMAT)
 
 
 def _add_log_level_flags(parser: ArgumentParser) -> None:
