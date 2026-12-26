@@ -144,7 +144,9 @@ class MapAction(Action):
         map = getattr(namespace, self.dest) or {}
 
         for value in values:
-            k, v = value.split("=")
+            if "=" not in value:
+                parser.error(f"argument {option_string or self.dest}: expected KEY=VALUE")
+            k, v = value.split("=", 1)
 
             if k in map:
                 msg = f"Mapping key {k} was provided more than once. Last value will be used."
