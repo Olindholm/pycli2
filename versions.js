@@ -15,36 +15,58 @@
     return node;
   }
 
-  function insertSelector(versions) {
-    const links = versions.map((name) => {
-      const link = element("a", { href: new URL(`${name}/`, root).href }, name);
-      return element("dd", {}, name === current ? element("strong", {}, link) : link);
+  // The major version is only the first number, or the first two before 1.0 (e.g. 0.1).
+  function getMajorVersion(name) {
+    return name.match(/^v(0\.\d+|\d+)/)[1];
+  }
+
+  // Go to the same page in another version, or to its front page if it does not have that page.
+  async function goToVersion(name) {
+    const { pathname, search, hash } = window.location;
+    const page = pathname.slice(new URL(`${current}/`, root).pathname.length);
+    const frontPage = new URL(`${name}/`, root);
+    const samePage = new URL(page + search + hash, frontPage);
+
+    const exists = await fetch(samePage, { method: "HEAD" }).then(
+      (response) => response.ok,
+      () => false,
+    );
+    window.location.href = exists ? samePage : frontPage;
+  }
+
+  function insertSelector([latest, ...versions]) {
+    const select = element("select", { title: "Version" });
+    select.setAttribute("aria-label", "Version");
+
+    // Versions are sorted, newest first.
+    select.append(element("option", { value: latest }, `${latest} (${versions[0]})`));
+    let group;
+    for (const name of versions) {
+      const label = getMajorVersion(name);
+      if (group?.label !== label) {
+        group = element("optgroup", { label });
+        select.append(group);
+      }
+      group.append(element("option", { value: name }, name));
+    }
+
+    select.value = current;
+    select.addEventListener("change", () => goToVersion(select.value));
+    // Browsers may restore the page as it was left, with the other version selected.
+    window.addEventListener("pageshow", () => {
+      select.value = current;
     });
 
-    // Class names and data attributes are those which sphinx_rtd_theme styles and makes clickable.
-    const toggle = element(
-      "span",
-      { className: "rst-current-version" },
-      element("span", { className: "fa fa-book" }, " Versions"),
-      ` ${current} `,
-      element("span", { className: "fa fa-caret-down" }),
-    );
-    toggle.dataset.toggle = "rst-current-version";
-
+    // Class names are those which sphinx_rtd_theme styles.
     const selector = element(
       "div",
-      { className: "rst-versions" },
-      toggle,
-      element(
-        "div",
-        { className: "rst-other-versions" },
-        element("dl", {}, element("dt", {}, "Versions"), ...links),
-      ),
+      { className: "switch-menus" },
+      element("div", { className: "version-switch" }, select),
     );
-    selector.dataset.toggle = "rst-versions";
-    selector.setAttribute("role", "note");
-    selector.setAttribute("aria-label", "Versions");
-    document.body.append(selector);
+    // The theme makes it too faint to read. Use the color of the title above it instead.
+    selector.style.color = "#fcfcfc";
+    select.style.color = "inherit";
+    document.querySelector(".wy-side-nav-search > a").after(selector);
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
