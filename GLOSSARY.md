@@ -1,0 +1,33 @@
+# PyCLI2
+
+Turns Python functions into CLI programs, based on their typing.
+
+## Language
+
+**Parameter**:
+What a Python function declares, with a name, a type, and possibly a default.
+_Avoid_: Option
+
+**Argument**:
+What the CLI user passes for a **Parameter**.
+_Avoid_: Option
+
+**Flag**:
+The `--name` that identifies which **Parameter** an **Argument** is for.
+_Avoid_: Option, switch
+
+**Shape**:
+How many values an **Argument** takes from the CLI, and in what form. Either a **Single Value**, **Multiple Values**, or **Key-Value Pairs**.
+_Avoid_: Kind, argtype
+
+**Single Value**:
+The **Shape** of an **Argument** that takes exactly one value, whatever type it is converted to.
+_Avoid_: Scalar
+
+**Multiple Values**:
+The **Shape** of an **Argument** that takes one or more values, such as for a list, tuple, or set.
+_Avoid_: Sequence, array
+
+**Key-Value Pairs**:
+The **Shape** of an **Argument** that takes one or more `KEY=VALUE` entries, such as for a dict.
+_Avoid_: Mapping, map
