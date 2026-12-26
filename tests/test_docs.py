@@ -133,3 +133,12 @@ def test_changelog_has_current_major_version() -> None:
     version = VERSION_FILE.read_text(encoding="utf-8").strip()
     headings = re.findall(r"^## (.+)$", CHANGELOG.read_text(encoding="utf-8"), re.MULTILINE)
     assert version in headings
+
+
+def test_adr_numbers_are_unique() -> None:
+    """Git merges branches that add different ADRs with the same number without a conflict."""
+    names = sorted(path.name for path in (DOCS_DIR / "adr").iterdir())
+    assert [name for name in names if not re.fullmatch(r"\d{4}-.+\.md", name)] == []
+
+    numbers = [name[:4] for name in names]
+    assert [name for name in names if numbers.count(name[:4]) > 1] == []
