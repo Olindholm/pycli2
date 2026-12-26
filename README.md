@@ -32,9 +32,12 @@ All links are relative, so the site works both at `github.io/pycli2/` and on a c
 
 Open a pull request against `github-pages`. Merging it deploys the site.
 
-To deploy again without a change, rerun the latest _GitHub Pages Deploy_ run, or push an empty commit
-if it is too old to be rerun. There is no button to run it manually, since GitHub only supports that
-for workflows on the default branch.
+The branch is protected, so commits can not be pushed directly to it. They must first pass the checks
+in a pull request.
+
+To deploy again without a change, rerun the latest _GitHub Pages Deploy_ run. GitHub allows that for 30
+days. After that, merge a pull request with an empty commit (`git commit --allow-empty`). There is no
+button to run it manually, since GitHub only supports that for workflows on the default branch.
 
 ### Why a separate branch?
 
