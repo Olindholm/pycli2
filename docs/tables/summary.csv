@@ -2,7 +2,7 @@ Annotation,Arguments,Result
 ``str``,``--x Thor``,``'Thor'``
 ``int``,``--x 5``,``5``
 ``float``,``--x 1.5``,``1.5``
-``bool``,``--x true``,``True``
+``bool``,``--x``,``True``
 "``Literal['red', 'blue']``",``--x red``,``'red'``
 ``Path``,``--x a.txt``,``Path('a.txt')``
 ``Finish``,``--x high-gloss``,``Finish.GLOSSY``

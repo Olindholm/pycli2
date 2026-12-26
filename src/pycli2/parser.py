@@ -48,7 +48,8 @@ def parse_func_args(
         validated, while defaults are passed unchanged.
 
     Raises:
-        ValueError: If functions share the same name, or have a banned parameter name.
+        ValueError: If functions share the same name, or have a banned parameter name, or a
+            parameter name that clashes with the negated flag of another.
         TypeError: If any function has an unsupported parameter, even if it is not selected.
         SystemExit: If the CLI arguments are invalid, or help is requested.
     """
@@ -95,18 +96,26 @@ def parse_func_args(
                 raise TypeError(f"Function {name} has an unsupported parameter {key}: {e}!") from e
 
             required = param.default == Parameter.empty
+            value_options: dict[str, Any] = {"nargs": nargs, "metavar": metavar}
+            if takes_no_value(annotation):
+                if (negated := f"no_{key}") in sig.parameters:
+                    raise ValueError(
+                        f"Function {name} cannot have both parameters {key} and {negated}, "
+                        f"as {_get_flag(negated)} is the negated flag of {key}!"
+                    )
+
+                action, value_options = NoValueAction, {}
 
             funcparser.add_argument(
                 _get_flag(key),
                 dest=key,
                 action=action,  # type: ignore[arg-type] # action can be None!
-                nargs=nargs,
                 # Actions add to the default, rather than replace it. Omitted arguments must instead
                 # be absent, and get their default after parsing.
                 default=SUPPRESS,
                 required=required,
-                metavar=metavar,
                 help=None if required else _escape_help(f"(default: {param.default})"),
+                **value_options,
             )
 
     cliargs = vars(rootparser.parse_args(args))
@@ -177,6 +186,23 @@ def _format_funcs(*callables: Func[R]) -> dict[str, tuple[Func[R], Signature]]:
     return funcs
 
 
+def takes_no_value(annotation: Any) -> bool:
+    """Returns whether the argument is only a flag, or its negated flag.
+
+    That is when the only type of the annotation is bool, ignoring None. Other annotations that
+    accept a bool, such as ``bool | str`` and ``Literal[True]``, need a value to tell which one.
+    """
+    origin, args = get_origin(annotation), get_args(annotation)
+
+    if origin is Annotated:
+        return takes_no_value(args[0])
+
+    if origin is Union or origin is UnionType:
+        return all(takes_no_value(arg) for arg in args if arg is not NoneType)
+
+    return annotation is bool
+
+
 ArgType = tuple[str | type[Action] | None, int | str | None]
 """The action and nargs, as used by :py:meth:`argparse.ArgumentParser.add_argument`."""
 
@@ -232,6 +258,32 @@ def is_mapish(type_: type) -> bool:
     Map(ish) meaning basically a map, such as dicts.
     """
     return issubclass(type_, Mapping)
+
+
+class NoValueAction(Action):
+    """Argparse action that stores True for the flag, and False for its negated flag.
+
+    Unlike :py:class:`argparse.BooleanOptionalAction`, this supports names starting with ``no_``.
+    """
+
+    def __init__(self, option_strings: Sequence[str], dest: str, **kwargs: Any):
+        (flag,) = option_strings
+        negated_flag = f"--no-{flag.removeprefix('--')}"
+        super().__init__([flag, negated_flag], dest, nargs=0, **kwargs)
+
+    @override
+    def format_usage(self) -> str:
+        return " | ".join(self.option_strings)
+
+    @override
+    def __call__(
+        self,
+        parser: ArgumentParser,
+        namespace: Namespace,
+        values: str | Sequence[Any] | None,
+        option_string: str | None = None,
+    ) -> None:
+        setattr(namespace, self.dest, option_string == self.option_strings[0])
 
 
 class MapAction(Action):

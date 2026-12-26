@@ -41,8 +41,6 @@ breaking change must therefore also:
 1. Set the new major version in [version.txt].
 2. Add an entry for it to [CHANGELOG.md], titled e.g. `v2`, with what breaks and how to upgrade.
 
-This does not apply until version `1`.
-
 ## Test
 
 Run the tests the same way as CI. This also runs the Ruff (lint and format) and mypy checks, which
@@ -61,7 +59,7 @@ PACKAGE_VERSION=1.2.3 uv build
 ```
 
 If `PACKAGE_VERSION` is not set, the version defaults to the one in [version.txt] with a
-`+dev` suffix, e.g. `0.1+dev`.
+`+dev` suffix, e.g. `1+dev`.
 
 The documentation can also be built using the [Sphinx](https://www.sphinx-doc.org).
 
