@@ -121,7 +121,10 @@ Needed once, in the repository settings:
 
 1. Under _Pages_, set _Source_ to _GitHub Actions_. Not to _Deploy from a branch_, which would publish the
    code in this branch instead of the documentation.
-2. Optionally, use a custom domain:
+2. Under _Environments_ > _github-pages_, add `master` to the allowed deployment branches. GitHub enabled
+   Pages by itself when this branch was first pushed, and then only allowed `gh-pages` to deploy.
+   `gh-pages` can be removed from the list.
+3. Optionally, use a custom domain:
    1. Verify the domain under _Pages_ in the GitHub **account** settings, so that nobody else can
       claim it for their site.
    2. Set it as custom domain under _Pages_ in the repository settings.
@@ -130,8 +133,8 @@ Needed once, in the repository settings:
 
    The `github.io` address then redirects to the custom domain, so existing links keep working.
 
-No environment rules need changing. GitHub by default only allows the default branch to deploy to
-Pages, which is why `python-2-deploy.yml` triggers a separate workflow on that branch.
+Release tags do not need to be allowed, since `python-2-deploy.yml` triggers a separate workflow on
+`master` to deploy the site.
 
 ## Run locally
 
