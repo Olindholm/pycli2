@@ -111,6 +111,14 @@ def test_usage_shows_shape(annotation: Any, usage: str, capsys: CaptureFixture[s
     assert get_help(capsys, func, "func").startswith(f"usage: myapp func [-h] {usage}\n")
 
 
+def test_no_value(capsys: CaptureFixture[str]) -> None:
+    def func(json: bool = False) -> None: ...
+
+    lines = get_help(capsys, func, "func").splitlines()
+    assert lines[0] == "usage: myapp func [-h] [--json | --no-json]"
+    assert lines[-1] == "  --json, --no-json  (default: False)"
+
+
 def test_description_keeps_line_breaks(capsys: CaptureFixture[str]) -> None:
     def func() -> None:
         """

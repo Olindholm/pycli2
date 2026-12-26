@@ -7,6 +7,7 @@ How it works
 PyCLI2 decides the *shape* of an argument from the type annotation of its parameter. The shape is how
 many values the argument takes, and in what form:
 
+- **No value**, such as for ``bool``: ``--verbose`` or ``--no-verbose``
 - **Single value**, such as for ``int``: ``--age 5``
 - **Multiple values**, such as for ``list[int]``: ``--ages 5 7``
 - **Key-value pairs**, such as for ``dict[str, int]``: ``--ages Thor=5 Odin=7``
@@ -29,12 +30,27 @@ function gets.
 Pydantic.
 
 
+No value
+--------
+
+A ``bool`` takes no value. Its flag gives ``True``, and its negated flag, which starts with ``--no-``,
+gives ``False``. If neither is passed, the default is used, or it is a usage error if there is none.
+
+This only applies if ``bool`` is the only type, ignoring ``None``. Other annotations that accept a
+``bool`` need a value, such as ``true`` or ``false``:
+
+.. csv-table::
+   :file: tables/novalue.csv
+   :header-rows: 1
+
+Your CLI raises a ``ValueError`` when it starts if the negated flag belongs to another parameter, such as
+with both ``json: bool`` and ``no_json: str``.
+
+
 .. _single-values:
 
 Single values
 -------------
-
-A ``bool`` needs a value, such as ``true`` or ``false``. The flag on its own is an error.
 
 Use ``Literal`` or an ``Enum`` to only accept certain values:
 
@@ -61,7 +77,7 @@ See `Pydantic's documentation of types <https://docs.pydantic.dev/latest/concept
 Repeated flags
 ~~~~~~~~~~~~~~
 
-For a single value, the last one is used, without any error or warning. This is the usual convention,
+For no value or a single value, the last one is used, without any error or warning. This is the usual convention,
 and allows e.g. overriding an argument that is set in a shell alias. For the other shapes, repeated flags add
 to each other:
 

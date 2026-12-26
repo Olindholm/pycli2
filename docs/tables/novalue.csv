@@ -1,0 +1,13 @@
+Annotation,Arguments,Result
+``bool``,``--x``,``True``
+``bool``,``--no-x``,``False``
+``bool``,,*usage error*
+``bool``,``--x true``,*usage error*
+``bool``,``--x=true``,*usage error*
+``bool | None``,``--no-x``,``False``
+``bool | str``,``--x true``,``'true'``
+``bool | str``,``--x``,*usage error*
+``bool | int``,``--x true``,``True``
+``Literal[True]``,``--x true``,``True``
+``list[bool]``,``--x true false``,"``[True, False]``"
+"``dict[str, bool]``",``--x a=true``,"``{'a': True}``"

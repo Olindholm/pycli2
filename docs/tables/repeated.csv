@@ -1,5 +1,6 @@
 Annotation,Arguments,Result
 ``str``,``--x Jessica --x Henrich``,``'Henrich'``
+``bool``,``--x --no-x``,``False``
 ``list[str]``,``--x Jessica Henrich``,"``['Jessica', 'Henrich']``"
 ``list[str]``,``--x Jessica --x Henrich``,"``['Jessica', 'Henrich']``"
 ``list[str]``,"``--x Jessica,Henrich``","``['Jessica,Henrich']``"

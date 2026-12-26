@@ -1,7 +1,4 @@
 Annotation,Arguments,Result
-``bool``,``--x yes``,``True``
-``bool``,``--x off``,``False``
-``bool``,``--x``,*usage error*
 ``Finish``,``--x high-gloss``,``Finish.GLOSSY``
 ``Finish``,``--x GLOSSY``,*usage error*
 "``Literal[1, 2]``",``--x 2``,``2``

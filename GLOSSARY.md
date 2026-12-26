@@ -16,9 +16,17 @@ _Avoid_: Option
 The `--name` that identifies which **Parameter** an **Argument** is for.
 _Avoid_: Option, switch
 
+**Negated Flag**:
+The `--no-name` form of a **Flag**, which passes `False`. Only **Arguments** that take **No Value** have one.
+_Avoid_: Off switch
+
 **Shape**:
-How many values an **Argument** takes from the CLI, and in what form. Either a **Single Value**, **Multiple Values**, or **Key-Value Pairs**.
+How many values an **Argument** takes from the CLI, and in what form. Either **No Value**, a **Single Value**, **Multiple Values**, or **Key-Value Pairs**.
 _Avoid_: Kind, argtype
+
+**No Value**:
+The **Shape** of an **Argument** that is only a **Flag** or its **Negated Flag**, such as for a bool.
+_Avoid_: Bool flag, toggle
 
 **Single Value**:
 The **Shape** of an **Argument** that takes exactly one value, whatever type it is converted to.

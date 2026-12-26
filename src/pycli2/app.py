@@ -27,7 +27,8 @@ def run(
         epilog: The program epilog (bottom of the program description).
 
     Raises:
-        ValueError: If functions share the same name, or have a banned parameter name.
+        ValueError: If functions share the same name, or have a banned parameter name, or a
+            parameter name that clashes with the negated flag of another.
         TypeError: If any function has an unsupported parameter, even if it is not selected.
         SystemExit: With status 0 when the function completes, whatever it returns. Also if the CLI
             arguments are invalid, or help is requested. Exceptions raised by the function itself,
