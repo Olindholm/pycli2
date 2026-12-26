@@ -1,0 +1,31 @@
+name: Reset Auto-Merge
+
+# Enabling auto-merge is used as the approval of a pull request, since GitHub
+# doesn't let authors approve their own. Call this when new commits are pushed
+# to a pull request, so that commits which haven't been reviewed aren't merged.
+#
+# This is called by the check workflow instead of being triggered on its own, so
+# that the required check can wait for it.
+on:
+  workflow_call: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  reset:
+    name: Turn Off Auto-Merge
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Turn off auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          ENABLED=$(gh pr view "$PR" --json autoMergeRequest --jq '.autoMergeRequest != null')
+          echo "Auto-merge enabled: $ENABLED"
+          if [[ "$ENABLED" == "true" ]]; then
+            gh pr merge "$PR" --disable-auto
+          fi
