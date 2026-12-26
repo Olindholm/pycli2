@@ -263,13 +263,30 @@ def test_collection_default(
     assert parse_func_args(func, args=["func"]) == (func, {"x": original})
 
 
-def test_default_is_validated() -> None:
-    # Arrange
-    def func(a: int = "invalid") -> None: ...  # type: ignore[assignment]
+@pytest.mark.parametrize(
+    "annotation, default",
+    [
+        (int, "invalid"),
+        # Convertible, but must not be converted
+        (Path, "a.txt"),
+        (Literal[1, 2], "1"),
+        # Mutable, but must not be copied
+        (list[str], ["a"]),
+    ],
+)
+def test_default_is_unchanged(annotation: Any, default: Any) -> None:
+    """Defaults must be passed as is, the same as when calling the function directly."""
 
-    # Act & Assert
-    with pytest.raises(ValidationError):
-        parse_func_args(func, args=["func"])
+    # Arrange
+    def func(x: Any = default) -> None: ...
+
+    func.__annotations__["x"] = annotation
+
+    # Act
+    _, kwargs = parse_func_args(func, args=["func"])
+
+    # Assert
+    assert kwargs["x"] is default
 
 
 INVALID_INT = "Input should be a valid integer, unable to parse string as an integer"

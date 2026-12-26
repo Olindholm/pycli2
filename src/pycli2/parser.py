@@ -41,11 +41,11 @@ def parse_func_args(
         epilog: The program epilog (bottom of the program description).
 
     Returns:
-        The selected function, and the validated keyword arguments to call it with.
+        The selected function, and the keyword arguments to call it with. Values from the CLI are
+        validated, while defaults are passed unchanged.
 
     Raises:
         ValueError: If functions share the same name, or have a banned parameter name.
-        ValidationError: If a default value is invalid.
         SystemExit: If the CLI arguments are invalid, or help is requested.
     """
     if args is None:
@@ -100,8 +100,8 @@ def parse_func_args(
     kwargs: dict[str, Any] = {}
     for key, param in sig.parameters.items():
         if key not in cliargs:
-            # An invalid default is a mistake by the developer, not the CLI user, so let it raise.
-            kwargs[key] = _validate_type(param.default, param.annotation)
+            # Only validate what the CLI user enters, defaults are up to the developer.
+            kwargs[key] = param.default
             continue
 
         value = cliargs[key]

@@ -95,9 +95,6 @@ Values that do not match the type of the parameter give a usage error, and exit 
    usage: myapp roll [-h] [--sides <class 'int'> (default: 6)]
    myapp roll: error: argument --sides: Input should be a valid integer, unable to parse string as an integer
 
-Invalid default values raise a ``pydantic.ValidationError`` instead, as they are a mistake in the
-code.
-
 
 Default values
 --------------
@@ -105,12 +102,15 @@ Default values
 A passed value replaces the default, it is not added to it. Repeated flags add to each other, so
 ``--names Thor --names Odin`` gives ``["Thor", "Odin"]``.
 
+Defaults are passed to your function unchanged, the same as when calling it directly from Python. They
+are neither validated nor converted, so ``path: Path = "a.txt"`` gives the string ``"a.txt"``. Use a
+type checker, e.g. `mypy <https://mypy-lang.org/>`__, to find defaults that do not match their type.
+
 .. warning::
 
    **Avoid mutable default values, such as lists, dicts, and sets.** Python creates the default once,
    when the function is defined, and shares it between all calls. If the function modifies it, the
-   change carries over to later calls. PyCLI2 usually passes your function a copy of such defaults,
-   but calling the function directly from Python does not.
+   change carries over to later calls in the same process.
 
 Python recommends using ``None`` as the default, and assigning the actual default within the function:
 
