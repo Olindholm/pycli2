@@ -31,7 +31,7 @@ def roll(sides: int = 6) -> None:
 
 
 if __name__ == "__main__":
-    a = run(
+    run(
         message,
         shoutout,
         roll,
