@@ -80,6 +80,9 @@ The documentation can also be built using the [Sphinx](https://www.sphinx-doc.or
 sphinx-build -M html docs/ dist/
 ```
 
+The documentation of all releases is published to GitHub Pages. See
+the [github-pages branch](https://github.com/Olindholm/pycli2/tree/github-pages) for how, and for its limitations.
+
 # License
 
 This project is licensed under the [GNU General Public License v3.0 only](LICENSE.md).

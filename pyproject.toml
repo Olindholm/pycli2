@@ -44,6 +44,7 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/Olindholm/pycli2"
 Source = "https://github.com/Olindholm/pycli2.git"
+Documentation = "https://olindholm.github.io/pycli2/"
 
 [build-system]
 requires = [
