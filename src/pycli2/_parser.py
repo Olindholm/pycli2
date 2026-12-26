@@ -3,8 +3,8 @@ import sys
 from argparse import Action, ArgumentParser, Namespace
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from inspect import Parameter, Signature, signature
-from types import GenericAlias, NoneType, UnionType
-from typing import Any, TypeVar, cast, get_args, get_origin
+from types import NoneType, UnionType
+from typing import Any, TypeVar, Union, get_args, get_origin
 
 from pydantic import TypeAdapter
 from typing_extensions import override
@@ -161,11 +161,13 @@ def get_types(*annotations: type) -> tuple[type, ...]:
     types: list[type] = []
 
     for annotation in annotations:
-        if type(annotation) is UnionType:
+        origin = get_origin(annotation)
+
+        if origin is Union or origin is UnionType:
             types.extend(get_types(*get_args(annotation)))
 
-        elif type(annotation) is GenericAlias:
-            types.append(cast(type, get_origin(annotation)))
+        elif origin is not None:
+            types.append(origin)
 
         else:
             types.append(annotation)

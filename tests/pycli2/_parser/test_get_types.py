@@ -1,4 +1,5 @@
 from types import NoneType
+from typing import Dict, List, Optional, Set, Tuple, Union  # noqa: UP035
 
 import pytest
 
@@ -31,6 +32,24 @@ from pycli2._parser import get_types
         (dict, (dict,)),
         (dict[str, int], (dict,)),
         (dict[str, int] | None, (dict, NoneType)),
+        # Typing generics
+        #
+        # Users may still annotate with the older typing forms. At runtime these are instances of
+        # other classes than their built-in equivalents (e.g. List[str] is not a GenericAlias like
+        # list[str]), so the cases above do not cover them.
+        #
+        # Ruff's UP rules want these rewritten to the built-in forms, which would turn them into
+        # duplicates of the cases above. Hence the noqa comments.
+        (Optional[int], (int, NoneType)),  # noqa: UP045
+        (Union[int, str], (int, str)),  # noqa: UP007
+        (Optional[list[str]], (list, NoneType)),  # noqa: UP045
+        (Union[List[str], Dict[str, int], None], (list, dict, NoneType)),  # noqa: UP006, UP007
+        (Tuple[str, ...], (tuple,)),  # noqa: UP006
+        (List, (list,)),  # noqa: UP006
+        (List[str], (list,)),  # noqa: UP006
+        (Optional[List[str]], (list, NoneType)),  # noqa: UP006, UP045
+        (Set[str], (set,)),  # noqa: UP006
+        (Dict[str, int], (dict,)),  # noqa: UP006
     ],
 )
 def test_correct_return(annotation: type, types: tuple[type, ...]) -> None:
