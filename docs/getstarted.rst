@@ -32,7 +32,7 @@ It can be accessed by running
 
 .. code-block:: console
 
-   $ python -m pycli --help
+   $ python -m pycli2 --help
 
 In order to make your own CLI, simply import :code:`pycli2` and use the :code:`pycli2.run` function.
 Provide it with functions, and it'll automatically create a CLI app from the function typing and
