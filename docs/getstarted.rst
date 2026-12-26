@@ -114,6 +114,26 @@ Values are converted to match the literal, so ``coats`` is the integer ``2``. If
 ``"2"`` are allowed, the string is used.
 
 
+Unsupported parameters
+----------------------
+
+Your CLI raises a ``TypeError`` when it starts, whichever function is selected, if any function has a
+parameter that is not supported:
+
+.. code-block:: text
+
+   TypeError: Function show has an unsupported parameter tags: its type mixes single value and multiple values!
+
+These are not supported:
+
+- Parameters without a type annotation, even if they have a default.
+- ``*args``, ``**kwargs``, and positional-only parameters.
+- Unions that mix single values, multiple values, and key-value pairs, such as ``str | list[str]``.
+- Annotations that are not classes, such as ``NewType`` and ``TypeVar``. They do work as the keys and values
+  of dicts.
+- Types that `Pydantic <https://docs.pydantic.dev/>`__ cannot validate, such as most custom classes.
+
+
 Invalid values
 --------------
 

@@ -40,3 +40,18 @@ MAPISH_ARG = MapAction, "+"
 )
 def test_correct_return(types: tuple[type, ...], argtype: ArgType) -> None:
     assert get_argtype(types) == argtype
+
+
+@pytest.mark.parametrize(
+    "types, shapes",
+    [
+        ((str, list), "single value and multiple values"),
+        ((list, str, NoneType), "single value and multiple values"),
+        ((int, dict), "single value and key-value pairs"),
+        ((list, dict), "multiple values and key-value pairs"),
+        ((str, list, dict), "single value, multiple values and key-value pairs"),
+    ],
+)
+def test_mixed_shapes(types: tuple[type, ...], shapes: str) -> None:
+    with pytest.raises(TypeError, match=f"^its type mixes {shapes}$"):
+        get_argtype(types)
