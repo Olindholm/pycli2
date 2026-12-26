@@ -132,7 +132,7 @@ def test_changelog_has_current_major_version() -> None:
     """Changing version.txt releases a new major version, which must be in the changelog."""
     version = VERSION_FILE.read_text(encoding="utf-8").strip()
     headings = re.findall(r"^## (.+)$", CHANGELOG.read_text(encoding="utf-8"), re.MULTILINE)
-    assert version in headings
+    assert f"v{version}" in headings
 
 
 def test_adr_numbers_are_unique() -> None:
