@@ -58,8 +58,8 @@ if it returns :code:`None`.
 - **0** when the function completes, whatever it returns.
 - **Set by the function** if it calls :code:`sys.exit`, such as 3 in the second command above. No result is
   printed.
-- **1** if the function raises any other exception. Its traceback is shown, and no result is printed.
-- **2** if the arguments are invalid.
+- **1** if the function raises an error. Its traceback is shown, and no result is printed.
+- **2** if the arguments are :ref:`invalid <invalid-values>`.
 
 
 Help
