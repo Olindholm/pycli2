@@ -17,7 +17,7 @@ Install using your python package manager of choice. E.g. `pip`_ or `uv`_
 
 .. code-block:: console
 
-   $ uv pip install lumache
+   $ uv pip install pycli2
 
 
 Usage

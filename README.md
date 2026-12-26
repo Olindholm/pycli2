@@ -66,13 +66,25 @@ E.g. [pip](https://pip.pypa.io/en/stable/installation/) or [uv](https://docs.ast
 uv pip install -e .[dev]
 ```
 
-## Build
+## Test
 
-Build a distribution by setting the `PYTHON_PACKAGE` environment variable to the version and run
+Run the tests the same way as CI. This also runs the Ruff (lint and format) and mypy checks, which
+are enabled in [pyproject.toml](pyproject.toml).
 
 ```sh
-uv build
+pytest --doctest-modules
 ```
+
+## Build
+
+Build a distribution by setting the `PACKAGE_VERSION` environment variable to the version and run
+
+```sh
+PACKAGE_VERSION=1.2.3 uv build
+```
+
+If `PACKAGE_VERSION` is not set, the version defaults to the one in [version.txt](version.txt) with
+a `+dev` suffix, e.g. `0.1+dev`.
 
 The documentation can also be built using the [Sphinx](https://www.sphinx-doc.org).
 
