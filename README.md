@@ -35,10 +35,9 @@ typing and function docstring.
 import pycli2
 
 
-def greet(names: list[str], greeting: str = "Hello", times: int = 1) -> None:
+def greet(names: list[str], greeting: str = "Hello", times: int = 1) -> str:
     """Greets everyone by name."""
-    for _ in range(times):
-        print(f"{greeting} {' and '.join(names)}!")
+    return "\n".join([f"{greeting} {' and '.join(names)}!"] * times)
 
 
 if __name__ == "__main__":

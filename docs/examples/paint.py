@@ -13,9 +13,9 @@ def paint(
     color: Literal["red", "blue"],
     coats: Literal[1, 2] = 1,
     finish: Finish = Finish.MATTE,
-) -> None:
+) -> str:
     """Paints the wall."""
-    print(f"Painted {coats} coats of {color}, with finish {finish.name}.")
+    return f"Painted {coats} coats of {color}, with finish {finish.name}."
 
 
 if __name__ == "__main__":

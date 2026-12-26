@@ -53,7 +53,7 @@ if it returns :code:`None`.
    $ python divide.py divide --a 1 --b 2
    0.5
    $ python divide.py divide --a 1 --b 0
-   Cannot divide by zero!
+   ERROR:root:Cannot divide by zero!
 
 :code:`pycli2.run` then exits, so **code after it never executes**. The exit status is:
 
@@ -94,25 +94,22 @@ Pass :code:`--outs json` to print the result as JSON, so that another program ca
 .. code-block:: console
 
    $ python inspect_file.py inspect --path a.txt
-   Inspecting a.txt
    FileInfo(name='a.txt', tags={'text'})
    $ python inspect_file.py --outs json inspect --path a.txt
-   Inspecting a.txt
    {"name":"a.txt","tags":["text"]}
 
 - The JSON is always on a single line. It is :code:`null` if the function returns :code:`None`.
 - The result is encoded by `Pydantic <https://docs.pydantic.dev/>`__, which supports dataclasses, Pydantic
   models, paths, dates, sets, and more.
-- What the function prints goes to stderr instead, so that **stdout only has the JSON**. This applies to
+- Anything printed while the function runs goes to stderr instead, so that **stdout only has the JSON**. This applies to
   everything written to Python's :code:`sys.stdout`, but **output from subprocesses is not redirected**.
   Capture it, or pass :code:`stdout=sys.stderr` to :code:`subprocess.run`. Logging handlers that were created
   with :code:`sys.stdout` before :code:`pycli2.run` are not redirected either, so let them write to stderr.
 - If the result cannot be encoded, an error on stderr says that the function completed, and the exit status
   is 1.
 
-The redirection keeps the JSON valid even if a function, or a library that it uses, prints something. Don't
-rely on it for messages about what the function is doing, such as progress and warnings. Use
-:ref:`logging <logging>` for those, as :ref:`print has no log level <print-or-log>`.
+The redirection is only a safeguard, for when a function or a library that it uses prints anyway.
+:ref:`Don't use print <no-print>` in your own functions.
 
 
 .. _logging:
@@ -154,49 +151,24 @@ The flags set the level of the root logger, and add a handler that writes to std
 means that:
 
 - **Logs from third-party libraries are also shown** with :code:`-v` and :code:`-vv`.
-- What the function prints, and its result, :ref:`are not affected <print-or-log>`.
+- The result, and :ref:`anything printed <no-print>`, are not affected.
 - Without any of the flags, logging is not touched, so your own configuration of it applies.
 
 
-.. _print-or-log:
+.. _no-print:
 
-Print or log?
-~~~~~~~~~~~~~
+Don't use print
+~~~~~~~~~~~~~~~
 
-Return the result, and log messages about what the function is doing. Only use :code:`print` for text that is
-itself the output of the function, and that is not needed as JSON.
+**Never use** :code:`print` **in your functions.** Return the result, and log everything else:
 
-.. list-table::
-   :header-rows: 1
+- **The result** is what the CLI user asked for. If it is returned, it can be shown as text or as
+  :ref:`JSON <json-output>`, and the function can also be used from other Python code.
+- **Everything else**, such as progress, warnings, and errors, is about how the function got there. If it is
+  logged, it has a level, so the CLI user can choose how much of it to see.
 
-   * -
-     - Written to
-     - With :code:`--outs json`
-     - Affected by :code:`-q` and :code:`-v`
-   * - Returned result
-     - stdout
-     - stdout, as JSON
-     - No
-   * - :code:`logging`
-     - stderr, by default
-     - stderr, by default
-     - Yes
-   * - :code:`print`
-     - stdout
-     - stderr
-     - No
-
-Printed text has no log level, also when it is redirected to stderr. It is written as it is, without passing
-through :code:`logging`, so not even :code:`-qq` hides it. With the example from :ref:`above <json-output>`:
-
-.. code-block:: console
-
-   $ python inspect_file.py -qq --outs json inspect --path a.txt
-   Inspecting a.txt
-   {"name":"a.txt","tags":["text"]}
-
-The first line is on stderr, and would be better as :code:`logging.info`. It is then hidden by default, and shown
-with :code:`-v`.
+Printed text is neither. It has no log level, so :code:`-q` and :code:`-qq` cannot hide it. It is mixed with the
+result on stdout, and is missing from the JSON.
 
 
 Help

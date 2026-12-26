@@ -6,10 +6,9 @@ from pydantic import Field
 import pycli2
 
 
-def roll(sides: Annotated[int, Field(gt=0)] = 6, count: int = 1) -> None:
-    """Rolls dice, and prints the results."""
-    for _ in range(count):
-        print(f"You roll a {random.randint(1, sides)}!")
+def roll(sides: Annotated[int, Field(gt=0)] = 6, count: int = 1) -> list[int]:
+    """Rolls dice."""
+    return [random.randint(1, sides) for _ in range(count)]
 
 
 if __name__ == "__main__":

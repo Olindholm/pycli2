@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,7 +13,7 @@ class FileInfo:
 
 def inspect(path: Path) -> FileInfo:
     """Inspects a file."""
-    print(f"Inspecting {path}")
+    logging.info(f"Inspecting {path}")
     return FileInfo(path.name, {"text"})
 
 
