@@ -1,5 +1,5 @@
 from types import NoneType
-from typing import Dict, List, Optional, Set, Tuple, Union  # noqa: UP035
+from typing import Any, Dict, List, Literal, Optional, Set, Tuple, Union  # noqa: UP035
 
 import pytest
 
@@ -32,6 +32,13 @@ from pycli2.parser import get_types
         (dict, (dict,)),
         (dict[str, int], (dict,)),
         (dict[str, int] | None, (dict, NoneType)),
+        # Literals
+        (Literal["red", "blue"], (str,)),
+        (Literal["red"] | None, (str, NoneType)),
+        (Literal["auto", 1, 2, None], (str, int, NoneType)),
+        (list[Literal["red", "blue"]], (list,)),
+        # Any
+        (Any, (object,)),
         # Typing generics
         #
         # Users may still annotate with the older typing forms. At runtime these are instances of

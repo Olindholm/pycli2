@@ -1,7 +1,8 @@
 from collections.abc import Sequence
 from copy import copy
+from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union  # noqa: UP035
+from typing import Annotated, Any, Dict, List, Literal, Optional, Union  # noqa: UP035
 
 import pytest
 from pydantic import AnyUrl, ValidationError
@@ -295,3 +296,86 @@ def test_typing_generics() -> None:
         func,
         {"names": ["Thor", "Odin"], "ages": {"Thor": 30}, "id": "abc", "limit": None},
     )
+
+
+class Color(Enum):
+    RED = "red"
+    BLUE = "blue"
+
+
+@pytest.mark.parametrize(
+    "annotation, values, expected",
+    [
+        (Literal["red", "blue"], ["red"], "red"),
+        (Literal["red"] | None, ["red"], "red"),
+        (Optional[Literal["red"]], ["red"], "red"),  # noqa: UP045
+        # Non-string literals
+        (Literal[1, 2], ["2"], 2),
+        (Literal[1, 2] | None, ["2"], 2),
+        (Literal["auto", 1], ["auto"], "auto"),
+        (Literal["auto", 1], ["1"], 1),
+        (Literal[1, "1"], ["1"], "1"),
+        (Literal[False], ["false"], False),
+        (Literal[Color.RED], ["red"], Color.RED),
+        # Nested literals
+        (list[Literal[1, 2]], ["1", "2"], [1, 2]),
+        (List[Literal[1, 2]], ["1", "2"], [1, 2]),  # noqa: UP006
+        (list[Literal[1, 2]] | None, ["1", "2"], [1, 2]),
+        (tuple[Literal[1, 2], ...], ["1", "2"], (1, 2)),
+        (dict[Literal["a"], Literal[1]], ["a=1"], {"a": 1}),
+        (list[Annotated[Literal[1, 2], "metadata"]], ["1"], [1]),
+    ],
+)
+def test_literal(annotation: Any, values: list[str], expected: Any) -> None:
+    # Arrange
+    def func(x: Any) -> None: ...
+
+    func.__annotations__["x"] = annotation
+
+    # Act
+    _, kwargs = parse_func_args(func, args=["func", "--x", *values])
+
+    # Assert
+    assert kwargs == {"x": expected}
+    assert type(kwargs["x"]) is type(expected)
+
+
+@pytest.mark.parametrize(
+    "annotation, value",
+    [
+        (Literal["red", "blue"], "green"),
+        (Literal[1, 2], "3"),
+        (Literal[1, 2], "red"),
+        (list[Literal[1, 2]], "3"),
+    ],
+)
+def test_literal_invalid(annotation: Any, value: str) -> None:
+    # Arrange
+    def func(x: Any) -> None: ...
+
+    func.__annotations__["x"] = annotation
+
+    # Act & Assert
+    with pytest.raises(ValidationError):
+        parse_func_args(func, args=["func", "--x", value])
+
+
+def test_any() -> None:
+    # Arrange
+    def func(x: Any) -> None: ...
+
+    # Act & Assert
+    assert parse_func_args(func, args=["func", "--x", "1"]) == (func, {"x": "1"})
+
+
+@pytest.mark.parametrize("args", [["--help"], ["paint", "--help"]])
+def test_literal_help(args: list[str], capsys: CaptureFixture[str]) -> None:
+    # Arrange
+    def paint(color: Literal["red", "blue"], size: Literal[1, 2] | None = None) -> None: ...
+
+    # Act & Assert
+    with pytest.raises(SystemExit) as einfo:
+        parse_func_args(paint, args=args)
+
+    assert einfo.value.code == 0
+    assert "paint" in capsys.readouterr().out
