@@ -22,7 +22,7 @@ uv pip install pycli2
 The package comes with a demo CLI, which the source can be view at
 [src/pycli2/\_\_main\_\_.py](src/pycli2/__main__.py). It can be accessed by running
 ```sh
-python -m pycli --help
+python -m pycli2 --help
 ```
 
 In order to make your own CLI, simply import `pycli2` and use the `pycli2.run` function.
