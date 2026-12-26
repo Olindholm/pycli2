@@ -2,9 +2,10 @@
 
 import logging
 import sys
-from argparse import SUPPRESS, Action, ArgumentParser, Namespace
+from argparse import SUPPRESS, Action, ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from inspect import Parameter, Signature, signature
+from enum import Enum
+from inspect import Parameter, Signature, cleandoc, signature
 from types import NoneType, UnionType
 from typing import Annotated, Any, Literal, TypeVar, Union, get_args, get_origin
 
@@ -67,10 +68,13 @@ def parse_func_args(
 
     funcs = _format_funcs(*callables)
     for name, (func, sig) in funcs.items():
+        description = _get_description(func)
         funcparser = subparser.add_parser(
             name,
-            description=func.__doc__,
-            help=(func.__doc__ or "").split("\n")[0],
+            # Argparse always formats help, but descriptions only if they contain %(prog).
+            description=_escape_help(description) if "%(prog)" in description else description,
+            help=_escape_help(description.split("\n")[0]),
+            formatter_class=RawDescriptionHelpFormatter,
         )
 
         for key, param in sig.parameters.items():
@@ -80,7 +84,6 @@ def parse_func_args(
             annotation: type = param.annotation
             action, nargs = get_argtype(get_types(annotation))
             required = param.default == Parameter.empty
-            metavar = str(annotation) + ("" if required else f" (default: {param.default})")
 
             funcparser.add_argument(
                 _get_flag(key),
@@ -91,7 +94,8 @@ def parse_func_args(
                 # be absent, and get their default after parsing.
                 default=SUPPRESS,
                 required=required,
-                metavar=metavar,
+                metavar=get_metavar(annotation),
+                help=None if required else _escape_help(f"(default: {param.default})"),
             )
 
     cliargs = vars(rootparser.parse_args(args))
@@ -116,6 +120,19 @@ def parse_func_args(
 
 def _get_flag(key: str) -> str:
     return f"--{key.replace('_', '-')}"
+
+
+def _get_description(func: Func[Any]) -> str:
+    """Returns the part of the docstring before its ``Args:`` section."""
+    lines = cleandoc(func.__doc__ or "").split("\n")
+    if "Args:" in lines:
+        lines = lines[: lines.index("Args:")]
+
+    return "\n".join(lines).strip()
+
+
+def _escape_help(text: str) -> str:
+    return text.replace("%", "%%")
 
 
 def _format_funcs(*callables: Func[R]) -> dict[str, tuple[Func[R], Signature]]:
@@ -240,6 +257,52 @@ def get_types(*annotations: type) -> tuple[type, ...]:
             types.append(annotation)
 
     return tuple(types)
+
+
+def get_metavar(annotation: Any) -> str:
+    """Returns the placeholder shown in the help, for each value of the annotation.
+
+    E.g. ``INT`` for both ``int`` and ``list[int] | None``, ``KEY=VALUE`` for dicts, and
+    ``{red,blue}`` for ``Literal["red", "blue"]``.
+    """
+    origin, args = get_origin(annotation), get_args(annotation)
+
+    if annotation is Any:
+        return "VALUE"
+
+    if origin is Annotated:
+        return get_metavar(args[0])
+
+    if origin is Union or origin is UnionType:
+        return _join_metavars(args)
+
+    if origin is Literal:
+        return _get_literal_metavar(args)
+
+    type_ = origin or annotation
+    if is_mapish(type_):
+        return "KEY=VALUE"
+    if is_sequenceish(type_):
+        return _join_metavars(args) if args else "VALUE"
+
+    return type_.__name__.upper()
+
+
+def _join_metavars(annotations: Iterable[Any]) -> str:
+    """Returns the unique metavars of the annotations, without None and the ... of tuples."""
+    metavars = [get_metavar(arg) for arg in annotations if arg not in (NoneType, Ellipsis)]
+    return "|".join(dict.fromkeys(metavars))
+
+
+def _get_literal_metavar(literals: Iterable[Any]) -> str:
+    values = [value.value if isinstance(value, Enum) else value for value in literals]
+    texts = [str(value) for value in values if value is not None]
+
+    # Argparse can crash when wrapping the usage, if a metavar has unusual whitespace.
+    if any(text != " ".join(text.split()) for text in texts):
+        return _join_metavars(type(value) for value in values)
+
+    return "{" + ",".join(texts) + "}"
 
 
 def _validate_type(value: Any, annotation: type) -> Any:
