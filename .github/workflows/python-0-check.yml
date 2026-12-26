@@ -20,8 +20,6 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - macos-latest
-          - windows-latest
         python-version:
           - "3.10"
           - "3.11"
@@ -32,6 +30,11 @@ jobs:
           - highest
           # - lowest
           - lowest-direct
+        # The package has no OS-specific code, so a single Windows job is enough.
+        include:
+          - os: windows-latest
+            python-version: "3.14"
+            resolution: highest
 
     steps:
       - uses: actions/checkout@v5
