@@ -1,6 +1,8 @@
+"""Running of functions as CLI programs."""
+
 from collections.abc import Sequence
 
-from ._parser import Func, R, parse_func_args
+from .parser import Func, R, parse_func_args
 
 
 def run(

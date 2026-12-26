@@ -7,7 +7,7 @@ from pydantic import AnyUrl
 from pytest import CaptureFixture
 
 from pycli2 import run
-from pycli2._parser import parse_func_args
+from pycli2.parser import parse_func_args
 
 
 def test_simple() -> None:

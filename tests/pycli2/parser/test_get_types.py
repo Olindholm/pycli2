@@ -3,7 +3,7 @@ from typing import Dict, List, Optional, Set, Tuple, Union  # noqa: UP035
 
 import pytest
 
-from pycli2._parser import get_types
+from pycli2.parser import get_types
 
 
 @pytest.mark.parametrize(

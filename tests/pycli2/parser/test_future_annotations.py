@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from pycli2._parser import parse_func_args
+from pycli2.parser import parse_func_args
 
 
 def scalar(a: str, b: int) -> None: ...
