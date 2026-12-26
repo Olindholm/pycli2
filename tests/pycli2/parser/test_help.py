@@ -1,3 +1,4 @@
+import re
 from enum import Enum
 from pathlib import Path
 from typing import Annotated, Any, List, Literal, Optional  # noqa: UP035
@@ -136,7 +137,7 @@ def test_description_keeps_line_breaks(capsys: CaptureFixture[str]) -> None:
         "usage: myapp func [-h]\n\nDoes things.\n\nExamples:\n    - one\n    - two\n\noptions:\n"
     )
     # The list of functions shows the first line
-    assert "    func      Does things.\n" in get_help(capsys, func)
+    assert re.search(r"^    func +Does things\.$", get_help(capsys, func), re.MULTILINE)
 
 
 @pytest.mark.parametrize("doc", ["Does 100% of %(things)s.", "Does 100% of %(prog)s."])

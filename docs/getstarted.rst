@@ -62,6 +62,51 @@ if it returns :code:`None`.
 - **2** if the arguments are :ref:`invalid <invalid-values>`.
 
 
+Logging
+-------
+
+Functions can log with the standard `logging`_ module. Every CLI has flags for how much of it is shown:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Flag
+     - Shows
+   * - :code:`-qq`
+     - :code:`CRITICAL` and above
+   * - :code:`-q`, :code:`--quiet`
+     - :code:`ERROR` and above
+   * - :code:`-v`, :code:`--verbose`
+     - :code:`INFO` and above
+   * - :code:`-vv`
+     - :code:`DEBUG` and above
+
+At most one of them can be passed, and it must be before the function name:
+
+.. literalinclude:: examples/download.py
+
+.. code-block:: console
+
+   $ python download.py download --file a.txt
+   WARNING:root:a.txt already exists
+   $ python download.py -v download --file a.txt
+   INFO:root:Downloading a.txt
+   WARNING:root:a.txt already exists
+   $ python download.py -q download --file a.txt
+
+Functions can still have parameters named :code:`verbose` and :code:`quiet`, whose flags are passed after the
+function name.
+
+The flags set the level of the root logger, and add a handler that writes to stderr if there is none. This
+means that:
+
+- **Logs from third-party libraries are also shown** with :code:`-v` and :code:`-vv`.
+- What the function prints, and its result, are not affected.
+- Without any of the flags, logging is not touched, so your own configuration of it applies.
+
+.. _logging: https://docs.python.org/3/library/logging.html
+
+
 Help
 ----
 
