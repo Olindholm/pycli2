@@ -38,4 +38,4 @@ def dict_(ages: dict[str, int]) -> None: ...
     ],
 )
 def test_future_annotations(func: Any, args: Sequence[str], kwargs: dict[str, Any]) -> None:
-    assert parse_func_args(func, args=[func.__name__, *args]) == (func, kwargs)
+    assert parse_func_args(func, args=[func.__name__, *args])[:2] == (func, kwargs)

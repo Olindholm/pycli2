@@ -33,6 +33,12 @@ FUNC_DEST = "__FUNC__"
 BANNED_KEYWORDS = (FUNC_DEST,)
 """Parameter names that functions cannot have."""
 
+OutputFormat = Literal["text", "json"]
+"""How the result of the function is printed."""
+
+OUTPUT_FORMAT_DEST = "output format"
+"""Name which the output format is stored as. No parameter can have it, as it contains a space."""
+
 LOG_LEVEL_DEST = "log level"
 """Name which the log level is stored as. No parameter can have it, as it contains a space."""
 
@@ -55,7 +61,7 @@ def parse_func_args(
     description: str | None = None,
     epilog: str | None = None,
     version: str | None = None,
-) -> tuple[Func[R], dict[str, Any]]:
+) -> tuple[Func[R], dict[str, Any], OutputFormat]:
     """Parses CLI arguments into the selected function and its arguments, without running it.
 
     The flags for how much is logged take effect immediately, on the root logger.
@@ -69,8 +75,8 @@ def parse_func_args(
         version: The version of the program, printed by --version. The flag only exists if provided.
 
     Returns:
-        The selected function, and the keyword arguments to call it with. Values from the CLI are
-        validated, while defaults are passed unchanged.
+        The selected function, the keyword arguments to call it with, and how to print its result.
+        Values from the CLI are validated, while defaults are passed unchanged.
 
     Raises:
         ValueError: If functions share the same name, or have a banned parameter name, or a
@@ -86,6 +92,13 @@ def parse_func_args(
         description=description,
         epilog=epilog,
         allow_abbrev=False,
+    )
+    rootparser.add_argument(
+        "--outs",
+        action=BaseArgumentAction,
+        dest=OUTPUT_FORMAT_DEST,
+        choices=get_args(OutputFormat),
+        help="how to print the result (default: text)",
     )
     _add_log_level_flags(rootparser)
     if version is not None:
@@ -166,7 +179,7 @@ def parse_func_args(
         message = errors[0] if len(errors) == 1 else "\n  ".join(["invalid arguments:", *errors])
         subparser.choices[name].error(message)
 
-    return func, kwargs
+    return func, kwargs, cliargs.get(OUTPUT_FORMAT_DEST, "text")
 
 
 def _add_log_level_flags(parser: ArgumentParser) -> None:
@@ -354,14 +367,37 @@ class VersionAction(Action):
         parser.exit()
 
 
-class LogLevelAction(Action):
+class BaseArgumentAction(Action):
+    """Argparse action that stores the value of a Base Argument, which cannot be repeated.
+
+    Its dest must contain a space, so that it cannot clash with a parameter.
+    """
+
+    def __init__(self, option_strings: Sequence[str], dest: str, **kwargs: Any):
+        super().__init__(option_strings, dest, default=SUPPRESS, **kwargs)
+
+    @override
+    def __call__(
+        self,
+        parser: ArgumentParser,
+        namespace: Namespace,
+        values: str | Sequence[Any] | None,
+        option_string: str | None = None,
+    ) -> None:
+        if hasattr(namespace, self.dest):
+            raise ArgumentError(self, "cannot be repeated")
+
+        setattr(namespace, self.dest, values)
+
+
+class LogLevelAction(BaseArgumentAction):
     """Argparse action that sets the level of the root logger, and ensures that it has a handler.
 
     This happens immediately, so that it applies to the parsing of the function's arguments.
     """
 
     def __init__(self, option_strings: Sequence[str], dest: str, const: str, help: str):
-        super().__init__(option_strings, dest, nargs=0, const=const, default=SUPPRESS, help=help)
+        super().__init__(option_strings, dest, nargs=0, const=const, help=help)
 
     @override
     def __call__(
@@ -372,10 +408,7 @@ class LogLevelAction(Action):
         option_string: str | None = None,
     ) -> None:
         # Argparse only rejects different flags of a mutually exclusive group, not repeated ones.
-        if hasattr(namespace, self.dest):
-            raise ArgumentError(self, "cannot be repeated")
-
-        setattr(namespace, self.dest, self.const)
+        super().__call__(parser, namespace, self.const, option_string)
         # Adds a handler that writes to stderr, but does nothing if there already is one.
         logging.basicConfig()
         logging.getLogger().setLevel(self.const)

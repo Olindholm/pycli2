@@ -80,7 +80,7 @@ def test_table_row(
         assert einfo.value.code == 2
         return
 
-    _, kwargs = parse_func_args(func, args=cliargs)
+    _, kwargs, _ = parse_func_args(func, args=cliargs)
     # Equal values can have different types, such as 1, 1.0, and True.
     assert repr(kwargs["x"]) == repr(eval(result, table_namespace))
 

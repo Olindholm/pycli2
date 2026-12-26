@@ -38,6 +38,8 @@ See :doc:`types` for which types the parameters can have, and how to pass them, 
 :ref:`invalid values <invalid-values>`.
 
 
+.. _results:
+
 Results and exit status
 -----------------------
 
@@ -58,14 +60,62 @@ if it returns :code:`None`.
 - **0** when the function completes, whatever it returns.
 - **Set by the function** if it calls :code:`sys.exit`, such as 3 in the second command above. No result is
   printed.
-- **1** if the function raises an error. Its traceback is shown, and no result is printed.
+- **1** if the function raises an error. Its traceback is shown, and no result is printed. Also if the result
+  cannot be encoded as :ref:`JSON <json-output>`.
 - **2** if the arguments are :ref:`invalid <invalid-values>`.
 
+
+Base Arguments
+--------------
+
+Base Arguments are passed to the program itself, before the function name, and work with any function:
+
+- :code:`--outs` sets :ref:`how the result is printed <json-output>`.
+- :code:`-qq`, :code:`-q`, :code:`-v`, and :code:`-vv` set :ref:`how much is logged <logging>`.
+- :code:`--version` prints :ref:`the version <version>`, if you provide one.
+
+They are listed in the help of the program. Different ones can be combined, but it is a usage error to repeat
+:code:`--outs` or the flags for logging.
+
+They never clash with the parameters of a function, whose flags are passed after the function name. A function
+can for example have a parameter named :code:`outs`, and both can be passed in the same command.
+
+
+.. _json-output:
+
+JSON output
+-----------
+
+Pass :code:`--outs json` to print the result as JSON, so that another program can read it. The default is
+:code:`--outs text`, as described :ref:`above <results>`.
+
+.. literalinclude:: examples/inspect_file.py
+
+.. code-block:: console
+
+   $ python inspect_file.py inspect --path a.txt
+   Inspecting a.txt
+   FileInfo(name='a.txt', tags={'text'})
+   $ python inspect_file.py --outs json inspect --path a.txt
+   Inspecting a.txt
+   {"name":"a.txt","tags":["text"]}
+
+- The JSON is always on a single line. It is :code:`null` if the function returns :code:`None`.
+- The result is encoded by `Pydantic <https://docs.pydantic.dev/>`__, which supports dataclasses, Pydantic
+  models, paths, dates, sets, and more.
+- What the function prints goes to stderr instead, so that **stdout only has the JSON**. This applies to
+  everything written to Python's :code:`sys.stdout`, but **output from subprocesses is not redirected**.
+  Capture it, or pass :code:`stdout=sys.stderr` to :code:`subprocess.run`.
+- If the result cannot be encoded, an error on stderr says that the function completed, and the exit status
+  is 1.
+
+
+.. _logging:
 
 Logging
 -------
 
-Functions can log with the standard `logging`_ module. Every CLI has flags for how much of it is shown:
+Functions can log with the standard `logging <https://docs.python.org/3/library/logging.html>`__ module. Every CLI has flags for how much of it is shown:
 
 .. list-table::
    :header-rows: 1
@@ -104,7 +154,6 @@ means that:
 - What the function prints, and its result, are not affected.
 - Without any of the flags, logging is not touched, so your own configuration of it applies.
 
-.. _logging: https://docs.python.org/3/library/logging.html
 
 
 Help
@@ -128,6 +177,8 @@ Help
 
 Only the part of the docstring before ``Args:`` is shown, with its line breaks preserved.
 
+
+.. _version:
 
 Version
 -------
