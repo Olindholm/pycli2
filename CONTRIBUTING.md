@@ -1,0 +1,43 @@
+# Contributing
+
+## Documentation
+
+User documentation belongs in [docs/](docs/) only. The README is limited to a short introduction,
+installation, a minimal usage example, and links. Don't document the same thing in both.
+
+## Install locally
+
+Install in edit mode, with dev dependencies using your python package manager of choice.
+E.g. [pip](https://pip.pypa.io/en/stable/installation/) or [uv](https://docs.astral.sh/uv/).
+```sh
+uv pip install -e .[dev]
+```
+
+## Test
+
+Run the tests the same way as CI. This also runs the Ruff (lint and format) and mypy checks, which
+are enabled in [pyproject.toml](pyproject.toml).
+
+```sh
+pytest --doctest-modules
+```
+
+## Build
+
+Build a distribution by setting the `PACKAGE_VERSION` environment variable to the version and run
+
+```sh
+PACKAGE_VERSION=1.2.3 uv build
+```
+
+If `PACKAGE_VERSION` is not set, the version defaults to the one in [version.txt](version.txt) with
+a `+dev` suffix, e.g. `0.1+dev`.
+
+The documentation can also be built using the [Sphinx](https://www.sphinx-doc.org).
+
+```sh
+sphinx-build -M html docs/ dist/
+```
+
+The documentation of all releases is published to GitHub Pages. See
+the [github-pages branch](https://github.com/Olindholm/pycli2/tree/github-pages) for how, and for its limitations.
