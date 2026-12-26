@@ -84,7 +84,7 @@ def _format_funcs(*callables: Func[R]) -> dict[str, tuple[Func[R], Signature]]:
         if name in funcs:
             raise ValueError(f"Cannot have the same function name ({name}) twice!")
 
-        funcs[name] = callable, signature(callable)
+        funcs[name] = callable, signature(callable, eval_str=True)
 
     return funcs
 
