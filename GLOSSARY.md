@@ -17,7 +17,7 @@ What the CLI user passes to the program itself, before the function name, regard
 _Avoid_: Global option, default argument
 
 **Flag**:
-The `--name` that identifies which **Parameter** an **Argument** is for.
+The `--name` that identifies which **Parameter** an **Argument** is for. A **Base Argument** also has one, which can be short, such as `-v`.
 _Avoid_: Option, switch
 
 **Negated Flag**:

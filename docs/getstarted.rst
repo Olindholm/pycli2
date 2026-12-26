@@ -73,7 +73,7 @@ Functions can log with the standard `logging`_ module. Every CLI has flags for h
    * - Flag
      - Shows
    * - :code:`-qq`
-     - :code:`CRITICAL`
+     - :code:`CRITICAL` and above
    * - :code:`-q`, :code:`--quiet`
      - :code:`ERROR` and above
    * - :code:`-v`, :code:`--verbose`

@@ -42,7 +42,10 @@ LOG_LEVEL_FLAGS = {
     ("-v", "--verbose"): "INFO",
     ("-vv",): "DEBUG",
 }
-"""Flags that set how much is logged. The double ones are flags of their own, not repetitions."""
+"""Flags of the Base Argument that sets how much is logged, and their levels.
+
+The double ones are flags of their own, not repetitions.
+"""
 
 
 def parse_func_args(
@@ -53,6 +56,8 @@ def parse_func_args(
     epilog: str | None = None,
 ) -> tuple[Func[R], dict[str, Any]]:
     """Parses CLI arguments into the selected function and its arguments, without running it.
+
+    The flags for how much is logged take effect immediately, on the root logger.
 
     Args:
         callables: Callable functions possible to select from CLI.

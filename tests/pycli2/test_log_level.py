@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from typing import Any
 
 import pytest
-from pytest import CaptureFixture
+from pytest import CaptureFixture, MonkeyPatch
 
 from pycli2 import run
 
@@ -127,7 +127,11 @@ def test_level_applies_to_parsing(
     assert ("Mapping key a was provided more than once" in capsys.readouterr().err) == warns
 
 
-def test_flags_are_in_help(capsys: CaptureFixture[str]) -> None:
+def test_flags_are_in_help(capsys: CaptureFixture[str], monkeypatch: MonkeyPatch) -> None:
+    # Makes the output independent of the terminal.
+    monkeypatch.setenv("COLUMNS", "80")
+    monkeypatch.setenv("NO_COLOR", "1")
+
     assert run_status(work, args=["--help"]) == 0
 
     output = capsys.readouterr().out
