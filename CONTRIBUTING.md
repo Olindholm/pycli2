@@ -2,7 +2,7 @@
 
 ## Documentation
 
-User documentation belongs in [docs/](docs/) only. The README is limited to a short introduction,
+User documentation belongs in [docs/] only. The README is limited to a short introduction,
 installation, a minimal usage example, and links. Don't document the same thing in both.
 
 ## Install locally
@@ -33,10 +33,20 @@ git merge origin/master
 
 Avoid rebasing and force-pushing branches that are already pushed, as it destroys history.
 
+### Breaking changes
+
+Every merge to `master` is released automatically, as a new minor version. A pull request with a
+breaking change must therefore also:
+
+1. Set the new major version in [version.txt].
+2. Add an entry for it to [CHANGELOG.md], with what breaks and how to upgrade.
+
+This does not apply until version `1`.
+
 ## Test
 
 Run the tests the same way as CI. This also runs the Ruff (lint and format) and mypy checks, which
-are enabled in [pyproject.toml](pyproject.toml).
+are enabled in [pyproject.toml].
 
 ```sh
 pytest --doctest-modules
@@ -50,8 +60,8 @@ Build a distribution by setting the `PACKAGE_VERSION` environment variable to th
 PACKAGE_VERSION=1.2.3 uv build
 ```
 
-If `PACKAGE_VERSION` is not set, the version defaults to the one in [version.txt](version.txt) with
-a `+dev` suffix, e.g. `0.1+dev`.
+If `PACKAGE_VERSION` is not set, the version defaults to the one in [version.txt] with a
+`+dev` suffix, e.g. `0.1+dev`.
 
 The documentation can also be built using the [Sphinx](https://www.sphinx-doc.org).
 
@@ -61,3 +71,9 @@ sphinx-build -M html docs/ dist/
 
 The documentation of all releases is published to GitHub Pages. See
 the [github-pages branch](https://github.com/Olindholm/pycli2/tree/github-pages) for how, and for its limitations.
+
+<!-- Full URLs, since this file is also included in the Sphinx documentation. -->
+[docs/]: https://github.com/Olindholm/pycli2/tree/master/docs
+[CHANGELOG.md]: https://github.com/Olindholm/pycli2/blob/master/CHANGELOG.md
+[pyproject.toml]: https://github.com/Olindholm/pycli2/blob/master/pyproject.toml
+[version.txt]: https://github.com/Olindholm/pycli2/blob/master/version.txt
