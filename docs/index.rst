@@ -7,5 +7,6 @@ Python library to easily parse function arguments from CLI.
    :maxdepth: 1
 
    getstarted
+   types
    reference
    license

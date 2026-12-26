@@ -29,17 +29,30 @@ In order to make your own CLI, simply import `pycli2` and use the `pycli2.run` f
 Provide it with functions, and it'll automatically create a CLI app from the function
 typing and function docstring.
 
+<!-- The example is included in docs/getstarted.rst, and run by tests/test_docs.py. -->
+<!-- example start -->
 ```python
 import pycli2
 
+
+def greet(names: list[str], greeting: str = "Hello", times: int = 1) -> None:
+    """Greets everyone by name."""
+    for _ in range(times):
+        print(f"{greeting} {' and '.join(names)}!")
+
+
 if __name__ == "__main__":
-    # This will expose firstfunc, secondfunc, and thirdfunc to the CLI.
-    pycli2.run(
-        firstfunc,
-        secondfunc,
-        thirdfunc,
-    )
+    pycli2.run(greet)
 ```
+
+Save it as `greet.py`, and run it:
+
+```console
+$ python greet.py greet --names Thor Odin --times 2
+Hello Thor and Odin!
+Hello Thor and Odin!
+```
+<!-- example end -->
 
 See the [documentation](https://olindholm.github.io/pycli2/) for more.
 

@@ -1,0 +1,6 @@
+Annotation,Arguments,Result
+``str``,``--x Jessica --x Henrich``,``'Henrich'``
+``list[str]``,``--x Jessica Henrich``,"``['Jessica', 'Henrich']``"
+``list[str]``,``--x Jessica --x Henrich``,"``['Jessica', 'Henrich']``"
+``list[str]``,"``--x Jessica,Henrich``","``['Jessica,Henrich']``"
+"``dict[str, int]``",``--x a=1 --x b=2 a=3``,"``{'a': 3, 'b': 2}``"

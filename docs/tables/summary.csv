@@ -1,0 +1,23 @@
+Annotation,Arguments,Result
+``str``,``--x Thor``,``'Thor'``
+``int``,``--x 5``,``5``
+``float``,``--x 1.5``,``1.5``
+``bool``,``--x true``,``True``
+"``Literal['red', 'blue']``",``--x red``,``'red'``
+``Path``,``--x a.txt``,``Path('a.txt')``
+``Finish``,``--x high-gloss``,``Finish.GLOSSY``
+``date``,``--x 2025-12-24``,"``date(2025, 12, 24)``"
+``datetime``,``--x 2025-12-24T18:30:00``,"``datetime(2025, 12, 24, 18, 30)``"
+``timedelta``,``--x 01:30:00``,"``timedelta(hours=1, minutes=30)``"
+``UUID``,``--x 12345678-1234-5678-1234-567812345678``,``UUID('12345678-1234-5678-1234-567812345678')``
+``Decimal``,``--x 1.10``,``Decimal('1.10')``
+``list[int]``,``--x 1 2 2``,"``[1, 2, 2]``"
+``Sequence[int]``,``--x 1 2 2``,"``[1, 2, 2]``"
+"``tuple[int, str]``",``--x 1 a``,"``(1, 'a')``"
+"``tuple[int, ...]``",``--x 1 2 2``,"``(1, 2, 2)``"
+``set[int]``,``--x 1 2 2``,"``{1, 2}``"
+``frozenset[int]``,``--x 1 2 2``,"``frozenset({1, 2})``"
+"``dict[str, int]``",``--x a=1 b=2``,"``{'a': 1, 'b': 2}``"
+"``Mapping[str, int]``",``--x a=1 b=2``,"``{'a': 1, 'b': 2}``"
+``int | None``,``--x 5``,``5``
+"``Annotated[int, Field(gt=0)]``",``--x 5``,``5``

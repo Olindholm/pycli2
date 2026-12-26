@@ -1,0 +1,8 @@
+Annotation,Arguments,Result
+``int``,``--x -5``,``-5``
+``float``,``--x -1.5``,``-1.5``
+``str``,``--x -foo``,*usage error*
+``str``,``--x=-foo``,``'-foo'``
+``list[str]``,``--x=-foo --x=-bar``,"``['-foo', '-bar']``"
+``str | None``,``--x None``,``'None'``
+``int | None``,``--x None``,*usage error*

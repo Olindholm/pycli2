@@ -1,0 +1,8 @@
+Annotation,Arguments,Result
+``int | str``,``--x 5``,``'5'``
+``str | int``,``--x 5``,``'5'``
+``int | float``,``--x 5``,``5``
+``int | float``,``--x 5.5``,``5.5``
+``float | int``,``--x 5``,``5.0``
+``int | date``,``--x 2025-12-24``,"``date(2025, 12, 24)``"
+``list[int] | None``,``--x 1 2``,"``[1, 2]``"
