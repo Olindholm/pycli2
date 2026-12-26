@@ -10,7 +10,7 @@ from inspect import Parameter, Signature, cleandoc, signature
 from types import NoneType, UnionType
 from typing import Annotated, Any, Literal, TypeVar, Union, get_args, get_origin
 
-from pydantic import BeforeValidator, TypeAdapter, ValidationError
+from pydantic import BeforeValidator, PydanticUserError, TypeAdapter, ValidationError
 from typing_extensions import override
 
 R = TypeVar("R")
@@ -48,6 +48,7 @@ def parse_func_args(
 
     Raises:
         ValueError: If functions share the same name, or have a banned parameter name.
+        TypeError: If any function has an unsupported parameter, even if it is not selected.
         SystemExit: If the CLI arguments are invalid, or help is requested.
     """
     if args is None:
@@ -83,7 +84,14 @@ def parse_func_args(
                 raise ValueError(f"Function has a banned keyword {key}!")
 
             annotation: type = param.annotation
-            action, nargs = get_argtype(get_types(annotation))
+            try:
+                _check_parameter(param)
+                action, nargs = get_argtype(get_types(annotation))
+                metavar = get_metavar(annotation)
+                _get_type_adapter(annotation)
+            except TypeError as e:
+                raise TypeError(f"Function {name} has an unsupported parameter {key}: {e}!") from e
+
             required = param.default == Parameter.empty
 
             funcparser.add_argument(
@@ -95,7 +103,7 @@ def parse_func_args(
                 # be absent, and get their default after parsing.
                 default=SUPPRESS,
                 required=required,
-                metavar=get_metavar(annotation),
+                metavar=metavar,
                 help=None if required else _escape_help(f"(default: {param.default})"),
             )
 
@@ -122,6 +130,19 @@ def parse_func_args(
         subparser.choices[name].error(message)
 
     return func, kwargs
+
+
+def _check_parameter(param: Parameter) -> None:
+    """Checks that the parameter can be passed by name, and has a type annotation.
+
+    Raises:
+        TypeError: If the parameter is not supported.
+    """
+    if param.kind not in (Parameter.POSITIONAL_OR_KEYWORD, Parameter.KEYWORD_ONLY):
+        raise TypeError(f"{param.kind.description} parameters are not supported")
+
+    if param.annotation is Parameter.empty:
+        raise TypeError("it has no type annotation")
 
 
 def _get_flag(key: str) -> str:
@@ -165,7 +186,7 @@ def get_argtype(types: Iterable[type]) -> ArgType:
         types: The types which the argument accepts. None is ignored.
 
     Raises:
-        TypeError: If sequences, mappings, and other types are mixed.
+        TypeError: If the types have different shapes, e.g. both a string and a list.
     """
     nullable = NoneType in types
     if nullable:
@@ -178,9 +199,20 @@ def get_argtype(types: Iterable[type]) -> ArgType:
         return MapAction, "+"
 
     if any(is_sequenceish(type_) or is_mapish(type_) for type_ in types):
-        raise TypeError()
+        raise TypeError(f"its type mixes {_format_shapes(types)}")
 
     return None, None
+
+
+def _format_shapes(types: Iterable[type]) -> str:
+    """Returns all shapes among the types, e.g. ``single value and multiple values``."""
+    sequenceish = {type_ for type_ in types if is_sequenceish(type_)}
+    mapish = {type_ for type_ in types if is_mapish(type_)}
+    single = set(types) - sequenceish - mapish
+
+    shapes = {"single value": single, "multiple values": sequenceish, "key-value pairs": mapish}
+    *others, last = [shape for shape, members in shapes.items() if members]
+    return f"{', '.join(others)} and {last}"
 
 
 def is_sequenceish(type_: type) -> bool:
@@ -239,6 +271,9 @@ def get_types(*annotations: type) -> tuple[type, ...]:
     Unions are split into their members, and generics are reduced to their origin. E.g.
     ``list[int] | None`` becomes ``(list, NoneType)``. Literals are reduced to the types of their
     values, ``Any`` to ``object``, and ``Annotated`` to the type without its metadata.
+
+    Raises:
+        TypeError: If an annotation is not a class, e.g. a ``NewType``.
     """
     types: list[type] = []
 
@@ -263,9 +298,15 @@ def get_types(*annotations: type) -> tuple[type, ...]:
             types.append(object)
 
         else:
+            _require_class(annotation)
             types.append(annotation)
 
     return tuple(types)
+
+
+def _require_class(annotation: Any) -> None:
+    if not isinstance(annotation, type):
+        raise TypeError(f"{annotation!r} is not a class")
 
 
 def get_metavar(annotation: Any) -> str:
@@ -273,6 +314,9 @@ def get_metavar(annotation: Any) -> str:
 
     E.g. ``INT`` for both ``int`` and ``list[int] | None``, ``KEY=VALUE`` for dicts, and
     ``{red,blue}`` for ``Literal["red", "blue"]``.
+
+    Raises:
+        TypeError: If an annotation, however nested, is not a class, e.g. a ``NewType``.
     """
     origin, args = get_origin(annotation), get_args(annotation)
 
@@ -289,6 +333,7 @@ def get_metavar(annotation: Any) -> str:
         return _get_literal_metavar(args)
 
     type_ = origin or annotation
+    _require_class(type_)
     if is_mapish(type_):
         return "KEY=VALUE"
     if is_sequenceish(type_):
@@ -315,7 +360,15 @@ def _get_literal_metavar(literals: Iterable[Any]) -> str:
 
 
 def _validate_type(value: Any, annotation: type) -> Any:
-    return TypeAdapter(_convert_literals(annotation)).validate_python(value)
+    return _get_type_adapter(annotation).validate_python(value)
+
+
+def _get_type_adapter(annotation: Any) -> TypeAdapter[Any]:
+    try:
+        return TypeAdapter(_convert_literals(annotation))
+    except PydanticUserError as e:
+        # Pydantic's own message is about configuring models, but remains visible as the cause.
+        raise TypeError(f"Pydantic cannot validate {annotation!r}") from e
 
 
 def _format_validation_error(error: ValidationError, value: Any) -> str:
