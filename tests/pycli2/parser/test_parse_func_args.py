@@ -233,10 +233,10 @@ def test_dict_none(args: Sequence[str], vars: dict[str, Any]) -> None:
     ],
 )
 def test_dict_value_separators(values: Sequence[str], expected: dict[str, str]) -> None:
-    def show(opts: dict[str, str]) -> dict[str, str]:
-        return opts
+    def show(opts: dict[str, str]) -> None: ...
 
-    assert run(show, args=["show", "--opts", *values]) == expected
+    args = ["show", "--opts", *values]
+    assert parse_func_args(show, args=args) == (show, {"opts": expected})
 
 
 @pytest.mark.parametrize("values", [["invalid"], ["key=value", "invalid"]])
