@@ -83,3 +83,22 @@ jobs:
       - name: Build Sphinx Documentation
         run:
           sphinx-build -M html docs/ dist/
+
+  # Single check that branch rules can require, so that they don't need to
+  # list every matrix combination.
+  ci-passed:
+    name: CI Passed
+    # Must always run: a skipped job counts as passing for required checks.
+    if: ${{ always() }}
+    needs: [pytest, docs]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify that all jobs succeeded
+        env:
+          PYTEST_RESULT: ${{ needs.pytest.result }}
+          DOCS_RESULT: ${{ needs.docs.result }}
+        run: |
+          echo "pytest: $PYTEST_RESULT"
+          echo "docs: $DOCS_RESULT"
+          [[ "$PYTEST_RESULT" == "success" && "$DOCS_RESULT" == "success" ]]
