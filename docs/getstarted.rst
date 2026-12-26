@@ -110,6 +110,10 @@ Pass :code:`--outs json` to print the result as JSON, so that another program ca
 - If the result cannot be encoded, an error on stderr says that the function completed, and the exit status
   is 1.
 
+The redirection keeps the JSON valid even if a function, or a library that it uses, prints something. Don't
+rely on it for messages about what the function is doing, such as progress and warnings. Use
+:ref:`logging <logging>` for those, as :ref:`print has no log level <print-or-log>`.
+
 
 .. _logging:
 
@@ -150,8 +154,49 @@ The flags set the level of the root logger, and add a handler that writes to std
 means that:
 
 - **Logs from third-party libraries are also shown** with :code:`-v` and :code:`-vv`.
-- What the function prints, and its result, are not affected.
+- What the function prints, and its result, :ref:`are not affected <print-or-log>`.
 - Without any of the flags, logging is not touched, so your own configuration of it applies.
+
+
+.. _print-or-log:
+
+Print or log?
+~~~~~~~~~~~~~
+
+Return the result, and log messages about what the function is doing. Only use :code:`print` for text that is
+itself the output of the function, and that is not needed as JSON.
+
+.. list-table::
+   :header-rows: 1
+
+   * -
+     - Written to
+     - With :code:`--outs json`
+     - Affected by :code:`-q` and :code:`-v`
+   * - Returned result
+     - stdout
+     - stdout, as JSON
+     - No
+   * - :code:`logging`
+     - stderr, by default
+     - stderr, by default
+     - Yes
+   * - :code:`print`
+     - stdout
+     - stderr
+     - No
+
+Printed text has no log level, also when it is redirected to stderr. It is written as it is, without passing
+through :code:`logging`, so not even :code:`-qq` hides it. With the example from :ref:`above <json-output>`:
+
+.. code-block:: console
+
+   $ python inspect_file.py -qq --outs json inspect --path a.txt
+   Inspecting a.txt
+   {"name":"a.txt","tags":["text"]}
+
+The first line is on stderr, and would be better as :code:`logging.info`. It is then hidden by default, and shown
+with :code:`-v`.
 
 
 Help
