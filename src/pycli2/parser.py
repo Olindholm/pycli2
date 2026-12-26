@@ -60,6 +60,7 @@ def parse_func_args(
         prog=prog,
         description=description,
         epilog=epilog,
+        allow_abbrev=False,
     )
     subparser = rootparser.add_subparsers(
         title="Function to run",
@@ -79,6 +80,7 @@ def parse_func_args(
             description=_escape_help(description) if "%(prog)" in description else description,
             help=_escape_help(description.split("\n")[0]),
             formatter_class=RawDescriptionHelpFormatter,
+            allow_abbrev=False,
         )
 
         for key, param in sig.parameters.items():

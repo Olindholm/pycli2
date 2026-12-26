@@ -20,6 +20,8 @@ The first stable version.
   `False`. To upgrade, replace `--x true` with `--x`, and `--x false` with `--no-x`.
 - **A `bool` parameter cannot be combined with one named the same but starting with `no_`**, such as
   `json: bool` and `no_json: str`, as their flags clash. To upgrade, rename one of them.
+- **Flags can no longer be shortened**, such as `--verb` for `--verbose`. To upgrade, write the whole
+  flag.
 
 ## v0.1
 

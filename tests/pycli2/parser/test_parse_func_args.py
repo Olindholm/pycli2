@@ -556,3 +556,18 @@ def test_literal_help(args: list[str], capsys: CaptureFixture[str]) -> None:
 
     assert einfo.value.code == 0
     assert "paint" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "args", [["func", "--verb"], ["func", "--no-verb"], ["func", "--he"], ["--he"]]
+)
+def test_shortened_flags(args: Sequence[str], capsys: CaptureFixture[str]) -> None:
+    """Shortened flags would break when adding a parameter that starts the same."""
+
+    def func(verbose: bool = False) -> None: ...
+
+    with pytest.raises(SystemExit) as einfo:
+        parse_func_args(func, args=args)
+
+    assert einfo.value.code == 2
+    assert "error: " in capsys.readouterr().err
