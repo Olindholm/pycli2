@@ -25,9 +25,11 @@ function gets.
    :file: tables/summary.csv
    :header-rows: 1
 
-``Finish`` is the enum in the `example below <#single-values>`__, and ``Field`` is imported from
+``Finish`` is the enum in the :ref:`example below <single-values>`, and ``Field`` is imported from
 Pydantic.
 
+
+.. _single-values:
 
 Single values
 -------------
@@ -60,7 +62,7 @@ Repeated flags
 ~~~~~~~~~~~~~~
 
 For a single value, the last one is used, without any error or warning. This is the usual convention,
-and allows e.g. overriding a flag that is set in a shell alias. For the other shapes, repeated flags add
+and allows e.g. overriding an argument that is set in a shell alias. For the other shapes, repeated flags add
 to each other:
 
 .. csv-table::
@@ -79,6 +81,8 @@ A tuple such as ``tuple[int, str]`` takes exactly as many values as it has types
 ``tuple[int, ...]`` takes any number of them.
 
 
+.. _key-value-pairs:
+
 Key-value pairs
 ---------------
 
@@ -88,7 +92,7 @@ Dicts and other mappings take one or more ``KEY=VALUE`` pairs, separated by spac
 
 .. code-block:: console
 
-   $ python show.py show --options name=Thor "url=https://example.com/?a=b"
+   $ python show.py show --details name=Thor "url=https://example.com/?a=b"
    name is Thor
    url is https://example.com/?a=b
 
@@ -96,7 +100,7 @@ If a key is passed more than once, the last value is used, and a warning is logg
 
 .. code-block:: console
 
-   $ python show.py show --options name=Thor name=Odin
+   $ python show.py show --details name=Thor name=Odin
    WARNING:root:Mapping key name was provided more than once. Last value will be used.
    name is Odin
 
@@ -111,8 +115,9 @@ Unions
 ------
 
 All types in a union must have the same shape, ignoring ``None``. Pydantic picks the type that matches
-best, which is not simply the leftmost one. Values from the CLI are always strings, so if ``str`` is in
-the union, it is always the best match:
+best, which is not simply the leftmost one. Values from the CLI are always strings, so ``int | str`` gives a
+string, regardless of the order. If several types match equally well, such as ``int`` and ``float`` for
+``5``, the leftmost one is used:
 
 .. csv-table::
    :file: tables/unions.csv
@@ -132,6 +137,8 @@ whole argument, or to each item:
 See `Pydantic's documentation of fields <https://docs.pydantic.dev/latest/concepts/fields/>`__ for all
 constraints.
 
+
+.. _defaults:
 
 Required, optional, and defaults
 --------------------------------
@@ -173,6 +180,8 @@ This is a well-known pitfall, see:
 - `Ruff rule B006 <https://docs.astral.sh/ruff/rules/mutable-parameter-default/>`__
 - `Pylint rule W0102 <https://pylint.readthedocs.io/en/stable/user_guide/messages/warning/dangerous-default-value.html>`__
 
+
+.. _invalid-values:
 
 Invalid values
 --------------

@@ -1,9 +1,9 @@
 import pycli2
 
 
-def show(options: dict[str, str]) -> None:
-    """Shows all options."""
-    for key, value in options.items():
+def show(details: dict[str, str]) -> None:
+    """Shows all details."""
+    for key, value in details.items():
         print(f"{key} is {value}")
 
 

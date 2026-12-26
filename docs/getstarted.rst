@@ -31,8 +31,11 @@ typing and docstring of each function:
    :start-after: <!-- example start -->
    :end-before: <!-- example end -->
 
-The first argument selects which function to run, and the flags are named after its parameters. See
-:doc:`types` for which types the parameters can have, and how to pass them.
+The name of the function selects which one to run, and the flags are named after its parameters.
+
+See :doc:`types` for which types the parameters can have, and how to pass them, including
+:ref:`dicts <key-value-pairs>`, :ref:`literals <single-values>`, :ref:`defaults <defaults>`, and
+:ref:`invalid values <invalid-values>`.
 
 
 Help
