@@ -42,7 +42,7 @@ def run_status(*callables: Callable[..., Any], args: Sequence[str]) -> object:
         ([], "[]"),
         ({"a": [1, 2.5, True]}, '{"a":[1,2.5,true]}'),
         ({1}, "[1]"),
-        (Path("a/b"), '"a/b"'),
+        (Path("a.txt"), '"a.txt"'),
         (date(2026, 12, 26), '"2026-12-26"'),
         (Hero("Thor", Path("asgard")), '{"name":"Thor","home":"asgard"}'),
         ([Quest(title="Å", start=date(2026, 1, 2))], '[{"title":"Å","start":"2026-01-02"}]'),
