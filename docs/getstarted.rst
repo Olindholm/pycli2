@@ -67,6 +67,23 @@ Dict parameters are passed as one or more :code:`KEY=VALUE` pairs:
    not help: ``"a=b"=c`` is the same as ``a=b=c``. Values can contain ``=`` freely.
 
 
+Literal arguments
+-----------------
+
+Annotate a parameter with ``Literal`` to only accept certain values:
+
+.. code-block:: python
+
+   def paint(color: Literal["red", "blue"], coats: Literal[1, 2] = 1) -> None: ...
+
+.. code-block:: console
+
+   $ myapp paint --color red --coats 2
+
+Values are converted to match the literal, so ``coats`` is the integer ``2``. If both ``2`` and
+``"2"`` are allowed, the string is used.
+
+
 Default values
 --------------
 

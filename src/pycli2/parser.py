@@ -6,9 +6,9 @@ from argparse import SUPPRESS, Action, ArgumentParser, Namespace
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from inspect import Parameter, Signature, signature
 from types import NoneType, UnionType
-from typing import Any, TypeVar, Union, get_args, get_origin
+from typing import Annotated, Any, Literal, TypeVar, Union, get_args, get_origin
 
-from pydantic import TypeAdapter
+from pydantic import BeforeValidator, TypeAdapter, ValidationError
 from typing_extensions import override
 
 R = TypeVar("R")
@@ -199,7 +199,8 @@ def get_types(*annotations: type) -> tuple[type, ...]:
     """Returns the plain types of the annotations.
 
     Unions are split into their members, and generics are reduced to their origin. E.g.
-    ``list[int] | None`` becomes ``(list, NoneType)``.
+    ``list[int] | None`` becomes ``(list, NoneType)``. Literals are reduced to the types of their
+    values, and ``Any`` to ``object``.
     """
     types: list[type] = []
 
@@ -209,8 +210,16 @@ def get_types(*annotations: type) -> tuple[type, ...]:
         if origin is Union or origin is UnionType:
             types.extend(get_types(*get_args(annotation)))
 
+        elif origin is Literal:
+            # Many values often share the same type, include it only once.
+            types.extend(dict.fromkeys(type(value) for value in get_args(annotation)))
+
         elif origin is not None:
             types.append(origin)
+
+        elif annotation is Any:
+            # Any is not a class until Python 3.11.
+            types.append(object)
 
         else:
             types.append(annotation)
@@ -219,4 +228,37 @@ def get_types(*annotations: type) -> tuple[type, ...]:
 
 
 def _validate_type(value: Any, annotation: type) -> Any:
-    return TypeAdapter(annotation).validate_python(value)
+    return TypeAdapter(_convert_literals(annotation)).validate_python(value)
+
+
+def _convert_literals(annotation: Any) -> Any:
+    """Returns the annotation with its literals, however nested, accepting CLI strings.
+
+    Pydantic does not convert values to match a literal, e.g. ``"1"`` is not valid for
+    ``Literal[1]``.
+    """
+    origin, args = get_origin(annotation), get_args(annotation)
+
+    if origin is Literal:
+        return Annotated[annotation, BeforeValidator(lambda value: _to_literal(value, args))]
+
+    converted = tuple(_convert_literals(arg) for arg in args)
+    if converted == args:
+        return annotation
+
+    return Union[converted] if origin is UnionType else origin[converted]  # noqa: UP007
+
+
+def _to_literal(value: Any, literals: tuple[Any, ...]) -> Any:
+    """Returns the literal that the string represents, or the value unchanged if there is none."""
+    if not isinstance(value, str) or value in literals:
+        return value
+
+    for literal in literals:
+        try:
+            if TypeAdapter(type(literal)).validate_python(value) == literal:
+                return literal
+        except ValidationError:
+            pass
+
+    return value
