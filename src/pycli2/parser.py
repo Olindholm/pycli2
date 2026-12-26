@@ -103,6 +103,7 @@ def parse_func_args(
     name = cliargs.pop(FUNC_DEST)
     func, sig = funcs[name]
     kwargs: dict[str, Any] = {}
+    errors: list[str] = []
     for key, param in sig.parameters.items():
         if key not in cliargs:
             # Only validate what the CLI user enters, defaults are up to the developer.
@@ -114,7 +115,11 @@ def parse_func_args(
             kwargs[key] = _validate_type(value, param.annotation)
         except ValidationError as e:
             message = _format_validation_error(e, value)
-            subparser.choices[name].error(f"argument {_get_flag(key)}: {message}")
+            errors.append(f"argument {_get_flag(key)}: {message}")
+
+    if errors:
+        message = errors[0] if len(errors) == 1 else "\n  ".join(["invalid arguments:", *errors])
+        subparser.choices[name].error(message)
 
     return func, kwargs
 

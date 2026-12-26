@@ -125,6 +125,18 @@ Values that do not match the type of the parameter give a usage error, and exit 
    usage: myapp roll [-h] [--sides INT]
    myapp roll: error: argument --sides: Input should be a valid integer, unable to parse string as an integer
 
+If several arguments have invalid values, all of them are reported at once:
+
+.. code-block:: console
+
+   $ myapp roll --sides abc --count xyz
+   usage: myapp roll [-h] [--sides INT] [--count INT]
+   myapp roll: error: invalid arguments:
+     argument --sides: Input should be a valid integer, unable to parse string as an integer
+     argument --count: Input should be a valid integer, unable to parse string as an integer
+
+Other mistakes, such as missing required arguments, are found first and reported on their own.
+
 
 Default values
 --------------
