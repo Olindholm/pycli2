@@ -2,7 +2,7 @@
 
 import logging
 import sys
-from argparse import Action, ArgumentParser, Namespace
+from argparse import SUPPRESS, Action, ArgumentParser, Namespace
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from inspect import Parameter, Signature, signature
 from types import NoneType, UnionType
@@ -82,9 +82,12 @@ def parse_func_args(
 
             funcparser.add_argument(
                 f"--{key.replace('_', '-')}",
+                dest=key,
                 action=action,  # type: ignore[arg-type] # action can be None!
                 nargs=nargs,
-                default=None if required else param.default,
+                # Actions add to the default, rather than replace it. Omitted arguments must instead
+                # be absent, and get their default after parsing.
+                default=SUPPRESS,
                 required=required,
                 metavar=metavar,
             )
@@ -93,7 +96,8 @@ def parse_func_args(
     name = cliargs.pop(FUNC_DEST)
     func, sig = funcs[name]
     kwargs = {
-        key: _validate_type(value, sig.parameters[key].annotation) for key, value in cliargs.items()
+        key: _validate_type(cliargs.get(key, param.default), param.annotation)
+        for key, param in sig.parameters.items()
     }
 
     return func, kwargs
@@ -175,7 +179,7 @@ class MapAction(Action):
         values: Sequence[str],  # type: ignore[override] # This is ensured by __init__
         option_string: str | None = None,
     ) -> None:
-        map = getattr(namespace, self.dest) or {}
+        map = getattr(namespace, self.dest, None) or {}
 
         for value in values:
             if "=" not in value:

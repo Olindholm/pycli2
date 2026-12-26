@@ -65,3 +65,38 @@ Dict parameters are passed as one or more :code:`KEY=VALUE` pairs:
    **Keys cannot contain** ``=``. The first ``=`` always separates the key from the value, so
    ``a=b=c`` is read as key ``a`` and value ``b=c``. There is no way to escape it, and quoting does
    not help: ``"a=b"=c`` is the same as ``a=b=c``. Values can contain ``=`` freely.
+
+
+Default values
+--------------
+
+A passed value replaces the default, it is not added to it. Repeated flags add to each other, so
+``--names Thor --names Odin`` gives ``["Thor", "Odin"]``.
+
+.. warning::
+
+   **Avoid mutable default values, such as lists, dicts, and sets.** Python creates the default once,
+   when the function is defined, and shares it between all calls. If the function modifies it, the
+   change carries over to later calls. PyCLI2 usually passes your function a copy of such defaults,
+   but calling the function directly from Python does not.
+
+Python recommends using ``None`` as the default, and assigning the actual default within the function:
+
+.. code-block:: python
+
+   def shoutout(names: list[str] | None = None) -> None:
+       """Prints a shoutout to all names (default: Thor and Odin)."""
+       if names is None:
+           names = ["Thor", "Odin"]
+
+       print(", ".join(names))
+
+``--help`` then shows the default as ``None``, so describe the actual default in the docstring.
+
+This is a well-known pitfall, see:
+
+- `Python tutorial: Default Argument Values <https://docs.python.org/3/tutorial/controlflow.html#default-argument-values>`__
+- `Python FAQ: Why are default values shared between objects? <https://docs.python.org/3/faq/programming.html#why-are-default-values-shared-between-objects>`__
+- `The Hitchhiker's Guide to Python: Mutable Default Arguments <https://docs.python-guide.org/writing/gotchas/#mutable-default-arguments>`__
+- `Ruff rule B006 <https://docs.astral.sh/ruff/rules/mutable-parameter-default/>`__
+- `Pylint rule W0102 <https://pylint.readthedocs.io/en/stable/user_guide/messages/warning/dangerous-default-value.html>`__
