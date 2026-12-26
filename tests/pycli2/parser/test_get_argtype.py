@@ -1,3 +1,4 @@
+from collections.abc import Set as AbstractSet
 from types import NoneType
 
 import pytest
@@ -17,6 +18,7 @@ MAPISH_ARG = MapAction, "+"
         ((int,), SINGLE_ARG),
         ((bool,), SINGLE_ARG),
         ((float,), SINGLE_ARG),
+        ((bytes,), SINGLE_ARG),
         # Unions
         ((str, int, NoneType), SINGLE_ARG),
         # Tuples
@@ -28,6 +30,9 @@ MAPISH_ARG = MapAction, "+"
         # Sets
         ((set,), SEQUNCEISH_ARG),
         ((set, NoneType), SEQUNCEISH_ARG),
+        ((frozenset,), SEQUNCEISH_ARG),
+        ((frozenset, NoneType), SEQUNCEISH_ARG),
+        ((AbstractSet,), SEQUNCEISH_ARG),
         # Dicts
         ((dict,), MAPISH_ARG),
         ((dict, NoneType), MAPISH_ARG),
