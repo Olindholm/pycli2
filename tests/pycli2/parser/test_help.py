@@ -95,6 +95,22 @@ def test_help(capsys: CaptureFixture[str]) -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    "annotation, usage",
+    [
+        (frozenset[int], "--x INT [INT ...]"),
+        (Annotated[list[int], "metadata"], "--x INT [INT ...]"),
+        (Annotated[dict[str, int], "metadata"], "--x KEY=VALUE [KEY=VALUE ...]"),
+    ],
+)
+def test_multiple_values(annotation: Any, usage: str, capsys: CaptureFixture[str]) -> None:
+    def func(x: Any) -> None: ...
+
+    func.__annotations__["x"] = annotation
+
+    assert get_help(capsys, func, "func").startswith(f"usage: myapp func [-h] {usage}\n")
+
+
 def test_description_keeps_line_breaks(capsys: CaptureFixture[str]) -> None:
     def func() -> None:
         """

@@ -4,6 +4,7 @@ import logging
 import sys
 from argparse import SUPPRESS, Action, ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from enum import Enum
 from inspect import Parameter, Signature, cleandoc, signature
 from types import NoneType, UnionType
@@ -183,7 +184,7 @@ def is_sequenceish(type_: type) -> bool:
     Sequence(ish) meaning types such as tuples, lists, sets, etc. Strings are excluded.
     Mappings are technically sequences but are also excluded.
     """
-    return issubclass(type_, Sequence) and not issubclass(type_, str) or issubclass(type_, set)
+    return issubclass(type_, (Sequence, AbstractSet)) and not issubclass(type_, str)
 
 
 def is_mapish(type_: type) -> bool:
@@ -232,7 +233,7 @@ def get_types(*annotations: type) -> tuple[type, ...]:
 
     Unions are split into their members, and generics are reduced to their origin. E.g.
     ``list[int] | None`` becomes ``(list, NoneType)``. Literals are reduced to the types of their
-    values, and ``Any`` to ``object``.
+    values, ``Any`` to ``object``, and ``Annotated`` to the type without its metadata.
     """
     types: list[type] = []
 
@@ -241,6 +242,9 @@ def get_types(*annotations: type) -> tuple[type, ...]:
 
         if origin is Union or origin is UnionType:
             types.extend(get_types(*get_args(annotation)))
+
+        elif origin is Annotated:
+            types.extend(get_types(get_args(annotation)[0]))
 
         elif origin is Literal:
             # Many values often share the same type, include it only once.

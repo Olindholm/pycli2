@@ -1,11 +1,12 @@
 from collections.abc import Sequence
+from collections.abc import Set as AbstractSet
 from copy import copy
 from enum import Enum
 from pathlib import Path
 from typing import Annotated, Any, Dict, List, Literal, Optional, Union  # noqa: UP035
 
 import pytest
-from pydantic import AnyUrl, TypeAdapter, ValidationError
+from pydantic import AnyUrl, Field, TypeAdapter, ValidationError
 from pytest import CaptureFixture
 from typing_extensions import TypedDict
 
@@ -157,6 +158,24 @@ def test_set_none(args: Sequence[str], vars: dict[str, Any]) -> None:
 
     # Act & Assert
     assert parse_func_args(func, args=["func", *args]) == (func, vars)
+
+
+@pytest.mark.parametrize(
+    "annotation",
+    [frozenset[str], frozenset[str] | None, AbstractSet[str]],
+)
+@pytest.mark.parametrize(
+    "args",
+    [["--names", "Thor", "Odin"], ["--names", "Thor", "--names", "Odin"]],
+)
+def test_other_sets(annotation: Any, args: Sequence[str]) -> None:
+    # Arrange
+    def func(names: Any) -> None: ...
+
+    func.__annotations__["names"] = annotation
+
+    # Act & Assert
+    assert parse_func_args(func, args=["func", *args]) == (func, {"names": {"Thor", "Odin"}})
 
 
 @pytest.mark.parametrize(
@@ -342,6 +361,33 @@ def test_invalid_value(
     stderr = capsys.readouterr().err
     assert stderr.startswith("usage: myapp func ")
     assert stderr.endswith(f"\nmyapp func: error: argument --some-arg: {message}\n")
+
+
+@pytest.mark.parametrize(
+    "annotation, args, value",
+    [
+        (Annotated[list[int], Field(min_length=2)], ["1", "2"], [1, 2]),
+        (Annotated[list[int], Field(min_length=2)] | None, ["1", "2"], [1, 2]),
+        (Annotated[list[int] | None, Field(min_length=2)], ["1", "2"], [1, 2]),
+        (Annotated[dict[str, int], Field(min_length=2)], ["a=1", "b=2"], {"a": 1, "b": 2}),
+        (Annotated[list[Literal[1, 2]], Field(min_length=2)], ["1", "2"], [1, 2]),
+    ],
+)
+def test_annotated_collections(annotation: Any, args: Sequence[str], value: Any) -> None:
+    """Metadata must not affect how many values are accepted, and must still be validated."""
+
+    # Arrange
+    def func(x: Any) -> None: ...
+
+    func.__annotations__["x"] = annotation
+
+    # Act & Assert
+    assert parse_func_args(func, args=["func", "--x", *args]) == (func, {"x": value})
+
+    with pytest.raises(SystemExit) as einfo:
+        parse_func_args(func, args=["func", "--x", args[0]])
+
+    assert einfo.value.code == 2
 
 
 def test_validation_error_in_function() -> None:

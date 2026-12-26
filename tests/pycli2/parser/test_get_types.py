@@ -1,5 +1,5 @@
 from types import NoneType
-from typing import Any, Dict, List, Literal, Optional, Set, Tuple, Union  # noqa: UP035
+from typing import Annotated, Any, Dict, List, Literal, Optional, Set, Tuple, Union  # noqa: UP035
 
 import pytest
 
@@ -39,6 +39,11 @@ from pycli2.parser import get_types
         (list[Literal["red", "blue"]], (list,)),
         # Any
         (Any, (object,)),
+        # Annotated
+        (Annotated[int, "metadata"], (int,)),
+        (Annotated[list[int], "metadata"], (list,)),
+        (Annotated[list[int], "metadata"] | None, (list, NoneType)),
+        (Annotated[dict[str, int] | None, "metadata"], (dict, NoneType)),
         # Typing generics
         #
         # Users may still annotate with the older typing forms. At runtime these are instances of
