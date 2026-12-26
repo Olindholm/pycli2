@@ -363,6 +363,31 @@ def test_invalid_value(
     assert stderr.endswith(f"\nmyapp func: error: argument --some-arg: {message}\n")
 
 
+def test_multiple_invalid_arguments(capsys: CaptureFixture[str]) -> None:
+    """All arguments with invalid values must be reported at once."""
+
+    # Arrange
+    def func(a: int, b: list[int], some_arg: float, valid: int, default: int = 1) -> None: ...
+
+    # In a different order than the parameters
+    args = ["--some-arg", "x", "--valid", "1", "--b", "1", "y", "z", "--a", "%s"]
+
+    # Act & Assert
+    with pytest.raises(SystemExit) as einfo:
+        parse_func_args(func, args=["func", *args], prog="myapp")
+
+    assert einfo.value.code == 2
+
+    stderr = capsys.readouterr().err
+    assert stderr.startswith("usage: myapp func ")
+    assert stderr.endswith(
+        "\nmyapp func: error: invalid arguments:\n"
+        f"  argument --a: {INVALID_INT}\n"
+        f"  argument --b: item 'y': {INVALID_INT}; item 'z': {INVALID_INT}\n"
+        f"  argument --some-arg: {INVALID_FLOAT}\n"
+    )
+
+
 @pytest.mark.parametrize(
     "annotation, expected",
     [
