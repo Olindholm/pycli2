@@ -103,7 +103,7 @@ def test_help(capsys: CaptureFixture[str]) -> None:
         (Annotated[dict[str, int], "metadata"], "--x KEY=VALUE [KEY=VALUE ...]"),
     ],
 )
-def test_multiple_values(annotation: Any, usage: str, capsys: CaptureFixture[str]) -> None:
+def test_usage_shows_shape(annotation: Any, usage: str, capsys: CaptureFixture[str]) -> None:
     def func(x: Any) -> None: ...
 
     func.__annotations__["x"] = annotation

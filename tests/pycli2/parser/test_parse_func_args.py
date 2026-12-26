@@ -168,7 +168,7 @@ def test_set_none(args: Sequence[str], vars: dict[str, Any]) -> None:
     "args",
     [["--names", "Thor", "Odin"], ["--names", "Thor", "--names", "Odin"]],
 )
-def test_other_sets(annotation: Any, args: Sequence[str]) -> None:
+def test_frozenset_and_abstract_set(annotation: Any, args: Sequence[str]) -> None:
     # Arrange
     def func(names: Any) -> None: ...
 
