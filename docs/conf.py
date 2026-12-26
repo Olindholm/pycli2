@@ -1,5 +1,4 @@
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -35,21 +34,20 @@ extensions = [
 ]
 
 
-# AutoAPI
-# https://autoapi.readthedocs.io/
+# Sphinx AutoAPI
+# https://sphinx-autoapi.readthedocs.io/
 
-extensions += ["sphinx.ext.autodoc", "sphinx.ext.inheritance_diagram", "autoapi.sphinx"]
+extensions += ["autoapi.extension"]
 
-AUTOAPI_DIR = DOCS_DIR / "_api"
-if AUTOAPI_DIR.exists():
-    shutil.rmtree(AUTOAPI_DIR)
-
-autoapi_modules = {
-    "pycli2": {
-        "prune": True,
-        "output": AUTOAPI_DIR,
-    },
-}
+autoapi_dirs = [SRC_DIR.as_posix()]
+autoapi_root = "_api"
+autoapi_add_toctree_entry = False  # Added in reference.rst instead.
+autoapi_options = [
+    "members",
+    "undoc-members",
+    "show-inheritance",
+    "imported-members",  # Document what packages re-export, e.g. pycli2.run.
+]
 
 
 # The suffix(es) of source filenames.

@@ -1,3 +1,5 @@
+"""Parsing of command line arguments, based on function typing."""
+
 import logging
 import sys
 from argparse import Action, ArgumentParser, Namespace
@@ -10,10 +12,16 @@ from pydantic import TypeAdapter
 from typing_extensions import override
 
 R = TypeVar("R")
+"""Return type of a function."""
+
 Func = Callable[..., R]
+"""Function that can be run from the CLI."""
 
 FUNC_DEST = "__FUNC__"
+"""Name which the selected function is stored as, among the parsed arguments."""
+
 BANNED_KEYWORDS = (FUNC_DEST,)
+"""Parameter names that functions cannot have."""
 
 
 def parse_func_args(
@@ -23,6 +31,21 @@ def parse_func_args(
     description: str | None = None,
     epilog: str | None = None,
 ) -> tuple[Func[R], dict[str, Any]]:
+    """Parses CLI arguments into the selected function and its arguments, without running it.
+
+    Args:
+        callables: Callable functions possible to select from CLI.
+        args: The CLI arguments to parse, or sys.argv if None.
+        prog: The name of the program.
+        description: The description of the program, shown when using help flags.
+        epilog: The program epilog (bottom of the program description).
+
+    Returns:
+        The selected function, and the validated keyword arguments to call it with.
+
+    Raises:
+        ValueError: If functions share the same name, or have a banned parameter name.
+    """
     if args is None:
         args = sys.argv[1:]
 
@@ -90,9 +113,18 @@ def _format_funcs(*callables: Func[R]) -> dict[str, tuple[Func[R], Signature]]:
 
 
 ArgType = tuple[str | type[Action] | None, int | str | None]
+"""The action and nargs, as used by :py:meth:`argparse.ArgumentParser.add_argument`."""
 
 
 def get_argtype(types: Iterable[type]) -> ArgType:
+    """Returns the argparse action and nargs that fits the types.
+
+    Args:
+        types: The types which the argument accepts. None is ignored.
+
+    Raises:
+        TypeError: If sequences, mappings, and other types are mixed.
+    """
     nullable = NoneType in types
     if nullable:
         types = set(types)
@@ -127,6 +159,8 @@ def is_mapish(type_: type) -> bool:
 
 
 class MapAction(Action):
+    """Argparse action that collects KEY=VALUE arguments into a dict."""
+
     def __init__(self, option_strings: str, dest: str, nargs: str | None, **kwargs: Any):
         if nargs is None:
             raise ValueError("nargs must be provided!")
@@ -158,6 +192,11 @@ class MapAction(Action):
 
 
 def get_types(*annotations: type) -> tuple[type, ...]:
+    """Returns the plain types of the annotations.
+
+    Unions are split into their members, and generics are reduced to their origin. E.g.
+    ``list[int] | None`` becomes ``(list, NoneType)``.
+    """
     types: list[type] = []
 
     for annotation in annotations:
