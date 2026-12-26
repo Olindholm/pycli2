@@ -38,6 +38,30 @@ See :doc:`types` for which types the parameters can have, and how to pass them, 
 :ref:`invalid values <invalid-values>`.
 
 
+Results and exit status
+-----------------------
+
+:code:`pycli2.run` prints what the function returns to stdout, as :code:`str(...)`. Nothing is printed
+if it returns :code:`None`.
+
+.. literalinclude:: examples/divide.py
+
+.. code-block:: console
+
+   $ python divide.py divide --a 1 --b 2
+   0.5
+   $ python divide.py divide --a 1 --b 0
+   Cannot divide by zero!
+
+:code:`pycli2.run` then exits, so **code after it never executes**. The exit status is:
+
+- **0** when the function completes, whatever it returns.
+- **Set by the function** if it calls :code:`sys.exit`, such as 3 in the second command above. No result is
+  printed.
+- **1** if the function raises any other exception. Its traceback is shown, and no result is printed.
+- **2** if the arguments are invalid.
+
+
 Help
 ----
 

@@ -1,18 +1,23 @@
 """Running of functions as CLI programs."""
 
+import sys
 from collections.abc import Sequence
+from typing import Any, NoReturn
 
-from .parser import Func, R, parse_func_args
+from .parser import Func, parse_func_args
 
 
 def run(
-    *callables: Func[R],
+    *callables: Func[Any],
     args: Sequence[str] | None = None,
     prog: str | None = None,
     description: str | None = None,
     epilog: str | None = None,
-) -> R:
-    """Runs a CLI program with the callables as run options.
+) -> NoReturn:
+    """Runs a CLI program with the callables as run options, and exits.
+
+    The return value of the selected function is printed to stdout, unless it is None. This function
+    never returns, so code after it is not executed.
 
     Args:
         callables: Callable functions possible to run (choose) from CLI.
@@ -20,6 +25,13 @@ def run(
         prog: The name of the program.
         description: The description of the program, shown when using help flags.
         epilog: The program epilog (bottom of the program description).
+
+    Raises:
+        ValueError: If functions share the same name, or have a banned parameter name.
+        TypeError: If any function has an unsupported parameter, even if it is not selected.
+        SystemExit: With status 0 when the function completes, whatever it returns. Also if the CLI
+            arguments are invalid, or help is requested. Exceptions raised by the function itself,
+            including SystemExit, are propagated unchanged.
     """
     func, kwargs = parse_func_args(
         *callables,
@@ -28,4 +40,8 @@ def run(
         description=description,
         epilog=epilog,
     )
-    return func(**kwargs)
+    result = func(**kwargs)
+    if result is not None:
+        print(result)
+
+    sys.exit(0)
