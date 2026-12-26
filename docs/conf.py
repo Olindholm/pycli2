@@ -1,3 +1,4 @@
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -18,7 +19,8 @@ sys.path.insert(0, SRC_DIR.as_posix())
 project = "PyCLI2"
 author = "Osvald Lindholm"
 copyright = f"2025, {author}"
-# TODO handle verison + release vars.
+# Set by the deploy workflow.
+version = release = os.environ.get("PACKAGE_VERSION", "dev")
 
 
 # -- General configuration ---------------------------------------------------

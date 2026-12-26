@@ -163,3 +163,16 @@ jobs:
 
       - name: Publish package distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+
+  # The documentation site is built from the documentation of all releases, so this release must be
+  # published first. See the README of the github-pages branch.
+  publish-github-pages:
+    name: Publish Documentation
+    needs: [publish-github]
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    uses: Olindholm/pycli2/.github/workflows/deploy.yml@github-pages
