@@ -127,3 +127,23 @@ Help
      --times INT           (default: 1)
 
 Only the part of the docstring before ``Args:`` is shown, with its line breaks preserved.
+
+
+Version
+-------
+
+Pass :code:`version` to :code:`pycli2.run`, and :code:`--version` prints it, exactly as provided:
+
+.. literalinclude:: examples/square.py
+
+.. code-block:: console
+
+   $ python square.py --version
+   1.2.3
+
+It is passed instead of a function, so functions can still have a parameter named :code:`version`. Without
+a provided version, :code:`--version` does not exist.
+
+If your CLI is an installed package, `importlib.metadata.version`_ gives its version.
+
+.. _importlib.metadata.version: https://docs.python.org/3/library/importlib.metadata.html#distribution-versions

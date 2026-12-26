@@ -54,6 +54,7 @@ def parse_func_args(
     prog: str | None = None,
     description: str | None = None,
     epilog: str | None = None,
+    version: str | None = None,
 ) -> tuple[Func[R], dict[str, Any]]:
     """Parses CLI arguments into the selected function and its arguments, without running it.
 
@@ -65,6 +66,7 @@ def parse_func_args(
         prog: The name of the program.
         description: The description of the program, shown when using help flags.
         epilog: The program epilog (bottom of the program description).
+        version: The version of the program, printed by --version. The flag only exists if provided.
 
     Returns:
         The selected function, and the keyword arguments to call it with. Values from the CLI are
@@ -74,7 +76,7 @@ def parse_func_args(
         ValueError: If functions share the same name, or have a banned parameter name, or a
             parameter name that clashes with the negated flag of another.
         TypeError: If any function has an unsupported parameter, even if it is not selected.
-        SystemExit: If the CLI arguments are invalid, or help is requested.
+        SystemExit: If the CLI arguments are invalid, or help or the version is requested.
     """
     if args is None:
         args = sys.argv[1:]
@@ -86,6 +88,8 @@ def parse_func_args(
         allow_abbrev=False,
     )
     _add_log_level_flags(rootparser)
+    if version is not None:
+        rootparser.add_argument("--version", action=VersionAction, version=version)
 
     subparser = rootparser.add_subparsers(
         title="Function to run",
@@ -324,6 +328,30 @@ class NoValueAction(Action):
         option_string: str | None = None,
     ) -> None:
         setattr(namespace, self.dest, option_string == self.option_strings[0])
+
+
+class VersionAction(Action):
+    """Argparse action that prints the version exactly as provided, and exits.
+
+    Unlike the ``version`` action of argparse, which wraps and formats the text.
+    """
+
+    def __init__(self, option_strings: Sequence[str], dest: str, version: str):
+        help = "show the version of the program and exit"
+        # Nothing is stored, so it cannot clash with a parameter of the same name.
+        super().__init__(option_strings, dest=SUPPRESS, default=SUPPRESS, nargs=0, help=help)
+        self.version = version
+
+    @override
+    def __call__(
+        self,
+        parser: ArgumentParser,
+        namespace: Namespace,
+        values: str | Sequence[Any] | None,
+        option_string: str | None = None,
+    ) -> None:
+        print(self.version)
+        parser.exit()
 
 
 class LogLevelAction(Action):

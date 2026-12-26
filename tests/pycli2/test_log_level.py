@@ -168,3 +168,11 @@ def test_function_can_have_parameters_with_same_names(
 
     captured = capsys.readouterr()
     assert captured.err + captured.out == output
+
+
+def test_flag_can_be_combined_with_version(capsys: CaptureFixture[str]) -> None:
+    with fresh_logging(), pytest.raises(SystemExit) as einfo:
+        run(work, args=["-v", "--version"], version="1.2.3")
+
+    assert einfo.value.code == 0
+    assert capsys.readouterr().out == "1.2.3\n"

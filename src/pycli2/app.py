@@ -13,6 +13,7 @@ def run(
     prog: str | None = None,
     description: str | None = None,
     epilog: str | None = None,
+    version: str | None = None,
 ) -> NoReturn:
     """Runs a CLI program with the callables as run options, and exits.
 
@@ -25,14 +26,15 @@ def run(
         prog: The name of the program.
         description: The description of the program, shown when using help flags.
         epilog: The program epilog (bottom of the program description).
+        version: The version of the program, printed by --version. The flag only exists if provided.
 
     Raises:
         ValueError: If functions share the same name, or have a banned parameter name, or a
             parameter name that clashes with the negated flag of another.
         TypeError: If any function has an unsupported parameter, even if it is not selected.
         SystemExit: With status 0 when the function completes, whatever it returns. Also if the CLI
-            arguments are invalid, or help is requested. Exceptions raised by the function itself,
-            including SystemExit, are propagated unchanged.
+            arguments are invalid, or help or the version is requested. Exceptions raised by the
+            function itself, including SystemExit, are propagated unchanged.
     """
     func, kwargs = parse_func_args(
         *callables,
@@ -40,6 +42,7 @@ def run(
         prog=prog,
         description=description,
         epilog=epilog,
+        version=version,
     )
     result = func(**kwargs)
     if result is not None:
