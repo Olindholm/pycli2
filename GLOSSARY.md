@@ -12,6 +12,10 @@ _Avoid_: Option
 What the CLI user passes for a **Parameter**.
 _Avoid_: Option
 
+**Base Argument**:
+What the CLI user passes to the program itself, before the function name, regardless of which function is selected.
+_Avoid_: Global option, default argument
+
 **Flag**:
 The `--name` that identifies which **Parameter** an **Argument** is for.
 _Avoid_: Option, switch

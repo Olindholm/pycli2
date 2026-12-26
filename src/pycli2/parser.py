@@ -2,7 +2,14 @@
 
 import logging
 import sys
-from argparse import SUPPRESS, Action, ArgumentParser, Namespace, RawDescriptionHelpFormatter
+from argparse import (
+    SUPPRESS,
+    Action,
+    ArgumentError,
+    ArgumentParser,
+    Namespace,
+    RawDescriptionHelpFormatter,
+)
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from enum import Enum
@@ -25,6 +32,17 @@ FUNC_DEST = "__FUNC__"
 
 BANNED_KEYWORDS = (FUNC_DEST,)
 """Parameter names that functions cannot have."""
+
+LOG_LEVEL_DEST = "log level"
+"""Name which the log level is stored as. No parameter can have it, as it contains a space."""
+
+LOG_LEVEL_FLAGS = {
+    ("-qq",): "CRITICAL",
+    ("-q", "--quiet"): "ERROR",
+    ("-v", "--verbose"): "INFO",
+    ("-vv",): "DEBUG",
+}
+"""Flags that set how much is logged. The double ones are flags of their own, not repetitions."""
 
 
 def parse_func_args(
@@ -62,6 +80,8 @@ def parse_func_args(
         epilog=epilog,
         allow_abbrev=False,
     )
+    _add_log_level_flags(rootparser)
+
     subparser = rootparser.add_subparsers(
         title="Function to run",
         description="Run the selected function by entering it's name.",
@@ -138,6 +158,15 @@ def parse_func_args(
         subparser.choices[name].error(message)
 
     return func, kwargs
+
+
+def _add_log_level_flags(parser: ArgumentParser) -> None:
+    group = parser.add_mutually_exclusive_group()
+    for flags, level in LOG_LEVEL_FLAGS.items():
+        help = f"log {level} and above"
+        group.add_argument(
+            *flags, action=LogLevelAction, dest=LOG_LEVEL_DEST, const=level, help=help
+        )
 
 
 def _check_parameter(param: Parameter) -> None:
@@ -290,6 +319,33 @@ class NoValueAction(Action):
         option_string: str | None = None,
     ) -> None:
         setattr(namespace, self.dest, option_string == self.option_strings[0])
+
+
+class LogLevelAction(Action):
+    """Argparse action that sets the level of the root logger, and ensures that it has a handler.
+
+    This happens immediately, so that it applies to the parsing of the function's arguments.
+    """
+
+    def __init__(self, option_strings: Sequence[str], dest: str, const: str, help: str):
+        super().__init__(option_strings, dest, nargs=0, const=const, default=SUPPRESS, help=help)
+
+    @override
+    def __call__(
+        self,
+        parser: ArgumentParser,
+        namespace: Namespace,
+        values: str | Sequence[Any] | None,
+        option_string: str | None = None,
+    ) -> None:
+        # Argparse only rejects different flags of a mutually exclusive group, not repeated ones.
+        if hasattr(namespace, self.dest):
+            raise ArgumentError(self, "cannot be repeated")
+
+        setattr(namespace, self.dest, self.const)
+        # Adds a handler that writes to stderr, but does nothing if there already is one.
+        logging.basicConfig()
+        logging.getLogger().setLevel(self.const)
 
 
 class MapAction(Action):
