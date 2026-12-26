@@ -28,7 +28,8 @@ def run(
     function writes to sys.stdout then goes to stderr.
 
     Logging is only configured if the CLI user passes a flag for how much is logged. It then sets
-    the level of the root logger, and adds a handler that writes to stderr if there is none.
+    the level of the root logger, and adds a handler that writes only the messages to stderr if
+    there is none.
 
     Args:
         callables: Callable functions possible to run (choose) from CLI.

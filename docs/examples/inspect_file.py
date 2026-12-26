@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pycli2
 
+logger = logging.getLogger(__name__)
+
 
 @dataclass
 class FileInfo:
@@ -13,7 +15,7 @@ class FileInfo:
 
 def inspect(path: Path) -> FileInfo:
     """Inspects a file."""
-    logging.info(f"Inspecting {path}")
+    logger.info(f"Inspecting {path}")
     return FileInfo(path.name, {"text"})
 
 

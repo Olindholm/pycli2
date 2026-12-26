@@ -117,7 +117,7 @@ If a key is passed more than once, the last value is used, and a warning is logg
 .. code-block:: console
 
    $ python show.py show --details name=Thor name=Odin
-   WARNING:root:Mapping key name was provided more than once. Last value will be used.
+   Mapping key name was provided more than once. Last value will be used.
    name is Odin
 
 .. important::

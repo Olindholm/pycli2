@@ -53,7 +53,7 @@ if it returns :code:`None`.
    $ python divide.py divide --a 1 --b 2
    0.5
    $ python divide.py divide --a 1 --b 0
-   ERROR:root:Cannot divide by zero!
+   Cannot divide by zero!
 
 :code:`pycli2.run` then exits, so **code after it never executes**. The exit status is:
 
@@ -141,18 +141,46 @@ At most one of them can be passed, and it must be before the function name:
 .. code-block:: console
 
    $ python download.py download --file a.txt
-   WARNING:root:a.txt already exists
+   a.txt already exists
    $ python download.py -v download --file a.txt
-   INFO:root:Downloading a.txt
-   WARNING:root:a.txt already exists
+   Downloading a.txt
+   a.txt already exists
    $ python download.py -q download --file a.txt
 
-The flags set the level of the root logger, and add a handler that writes to stderr if there is none. This
-means that:
+The flags set the level of the root logger, and add a handler that writes to stderr if there is none. Only the
+messages are written, without the level or the name of the logger. This means that:
 
 - **Logs from third-party libraries are also shown** with :code:`-v` and :code:`-vv`.
 - The result, and :ref:`anything printed <no-print>`, are not affected.
-- Without any of the flags, logging is not touched, so your own configuration of it applies.
+- Without any of the flags, logging is not touched. Python then writes warnings and above to stderr, also as only
+  the messages.
+
+Log with a logger of your own, from :code:`logging.getLogger(__name__)`, as in the example. Functions of the module
+itself, such as :code:`logging.warning`, make Python configure logging if nothing else has. Without any of the
+flags, messages then look like :code:`WARNING:root:a.txt already exists`.
+
+
+Configure logging
+~~~~~~~~~~~~~~~~~
+
+You can set up logging however you like, such as with another format, or with handlers that write to a file.
+Do it before :code:`pycli2.run`:
+
+.. literalinclude:: examples/backup.py
+
+.. code-block:: console
+
+   $ python backup.py backup --file a.txt
+   [WARNING] a.txt is empty
+   $ python backup.py -v backup --file a.txt
+   [INFO] Copying a.txt
+   [WARNING] a.txt is empty
+
+If the root logger has a handler, PyCLI2 keeps it and adds none of its own. The flags then only set the level of the
+root logger, so a level set on a handler or on another logger still applies.
+
+If you instead call :code:`logging.basicConfig` in the function, it has no effect when one of the flags is passed, as
+there already is a handler. Pass :code:`force=True` to replace it.
 
 
 .. _no-print:

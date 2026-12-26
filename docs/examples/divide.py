@@ -3,11 +3,13 @@ import sys
 
 import pycli2
 
+logger = logging.getLogger(__name__)
+
 
 def divide(a: int, b: int) -> float:
     """Divides a by b."""
     if b == 0:
-        logging.error("Cannot divide by zero!")
+        logger.error("Cannot divide by zero!")
         sys.exit(3)
 
     return a / b

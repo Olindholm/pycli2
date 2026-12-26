@@ -21,6 +21,9 @@ from pydantic import BeforeValidator, PydanticUserError, TypeAdapter, Validation
 from pydantic_core import SchemaError
 from typing_extensions import override
 
+# Unlike the functions of the logging module, this does not configure logging when it is used.
+logger = logging.getLogger(__name__)
+
 R = TypeVar("R")
 """Return type of a function."""
 
@@ -413,7 +416,7 @@ class LogLevelAction(BaseArgumentAction):
         # Argparse only rejects different flags of a mutually exclusive group, not repeated ones.
         super().__call__(parser, namespace, self.const, option_string)
         # Adds a handler that writes to stderr, but does nothing if there already is one.
-        logging.basicConfig()
+        logging.basicConfig(format="%(message)s")
         logging.getLogger().setLevel(self.const)
 
 
@@ -443,7 +446,7 @@ class MapAction(Action):
 
             if k in map:
                 msg = f"Mapping key {k} was provided more than once. Last value will be used."
-                logging.warning(msg)
+                logger.warning(msg)
 
             map[k] = v
 
