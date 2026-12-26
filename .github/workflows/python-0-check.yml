@@ -84,13 +84,41 @@ jobs:
         run:
           sphinx-build -M html docs/ dist/
 
+  # Enabling auto-merge is used as the approval of a pull request, since GitHub
+  # doesn't let authors approve their own. Pushing new commits turns it off, so
+  # that commits which haven't been reviewed aren't merged.
+  reset-auto-merge:
+    name: Reset Auto-Merge
+    # Forks get a read-only token, but GitHub itself turns off auto-merge when
+    # someone without write access pushes.
+    if: >-
+      github.event.action == 'synchronize' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Turn off auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          ENABLED=$(gh pr view "$PR" --json autoMergeRequest --jq '.autoMergeRequest != null')
+          echo "Auto-merge enabled: $ENABLED"
+          if [[ "$ENABLED" == "true" ]]; then
+            gh pr merge "$PR" --disable-auto
+          fi
+
   # Single check that branch rules can require, so that they don't need to
   # list every matrix combination.
   ci-passed:
     name: CI Passed
     # Must always run: a skipped job counts as passing for required checks.
     if: ${{ always() }}
-    needs: [pytest, docs]
+    needs: [pytest, docs, reset-auto-merge]
     runs-on: ubuntu-latest
 
     steps:
@@ -98,7 +126,11 @@ jobs:
         env:
           PYTEST_RESULT: ${{ needs.pytest.result }}
           DOCS_RESULT: ${{ needs.docs.result }}
+          RESET_RESULT: ${{ needs.reset-auto-merge.result }}
         run: |
           echo "pytest: $PYTEST_RESULT"
           echo "docs: $DOCS_RESULT"
+          echo "reset-auto-merge: $RESET_RESULT"
           [[ "$PYTEST_RESULT" == "success" && "$DOCS_RESULT" == "success" ]]
+          # Skipped unless new commits were pushed to a pull request.
+          [[ "$RESET_RESULT" == "success" || "$RESET_RESULT" == "skipped" ]]
