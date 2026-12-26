@@ -13,6 +13,15 @@ E.g. [pip](https://pip.pypa.io/en/stable/installation/) or [uv](https://docs.ast
 uv pip install -e .[dev]
 ```
 
+## Workflow
+
+Test-driven development is recommended:
+
+1. Write a test for the behavior you want, or one that reproduces the bug.
+2. Run it and check that it fails for the expected reason.
+3. Write the simplest code that makes it pass.
+4. Refactor if needed, keeping the tests green, and repeat.
+
 ## Test
 
 Run the tests the same way as CI. This also runs the Ruff (lint and format) and mypy checks, which
