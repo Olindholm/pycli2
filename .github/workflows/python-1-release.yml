@@ -18,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          # workflow_run defaults to the latest commit on master, which may not
+          # be the commit that was checked.
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 65535 # Full branch history (or at least most of it)
 
       - name: Calculate version
