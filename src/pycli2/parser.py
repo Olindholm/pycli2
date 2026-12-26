@@ -88,34 +88,29 @@ def parse_func_args(
             annotation: type = param.annotation
             try:
                 _check_parameter(param)
-                action, nargs = get_argtype(get_types(annotation))
-                metavar = get_metavar(annotation)
+                shape_kwargs = _get_shape_kwargs(annotation)
                 # Fails for types that Pydantic cannot validate.
                 _get_type_adapter(annotation)
             except TypeError as e:
                 raise TypeError(f"Function {name} has an unsupported parameter {key}: {e}!") from e
 
-            required = param.default == Parameter.empty
-            value_options: dict[str, Any] = {"nargs": nargs, "metavar": metavar}
-            if takes_no_value(annotation):
-                if (negated := f"no_{key}") in sig.parameters:
-                    raise ValueError(
-                        f"Function {name} cannot have both parameters {key} and {negated}, "
-                        f"as {_get_flag(negated)} is the negated flag of {key}!"
-                    )
+            if takes_no_value(annotation) and (negated := f"no_{key}") in sig.parameters:
+                raise ValueError(
+                    f"Function {name} cannot have both parameters {key} and {negated}, "
+                    f"as {_get_flag(negated)} is the negated flag of {key}!"
+                )
 
-                action, value_options = NoValueAction, {}
+            required = param.default == Parameter.empty
 
             funcparser.add_argument(
                 _get_flag(key),
                 dest=key,
-                action=action,  # type: ignore[arg-type] # action can be None!
                 # Actions add to the default, rather than replace it. Omitted arguments must instead
                 # be absent, and get their default after parsing.
                 default=SUPPRESS,
                 required=required,
                 help=None if required else _escape_help(f"(default: {param.default})"),
-                **value_options,
+                **shape_kwargs,
             )
 
     cliargs = vars(rootparser.parse_args(args))
@@ -184,6 +179,15 @@ def _format_funcs(*callables: Func[R]) -> dict[str, tuple[Func[R], Signature]]:
         funcs[name] = callable, signature(callable, eval_str=True)
 
     return funcs
+
+
+def _get_shape_kwargs(annotation: Any) -> dict[str, Any]:
+    """Returns the keyword arguments for add_argument that depend on the shape."""
+    if takes_no_value(annotation):
+        return {"action": NoValueAction}
+
+    action, nargs = get_argtype(get_types(annotation))
+    return {"action": action, "nargs": nargs, "metavar": get_metavar(annotation)}
 
 
 def takes_no_value(annotation: Any) -> bool:

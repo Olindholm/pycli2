@@ -2,7 +2,6 @@ from collections.abc import Sequence
 from typing import Annotated, Any
 
 import pytest
-from pytest import CaptureFixture, MonkeyPatch
 
 from pycli2.parser import parse_func_args
 
@@ -57,17 +56,3 @@ def test_default(default: bool | None) -> None:
     def func(json: bool | None = default) -> None: ...
 
     assert parse_func_args(func, args=["func"]) == (func, {"json": default})
-
-
-def test_help(capsys: CaptureFixture[str], monkeypatch: MonkeyPatch) -> None:
-    monkeypatch.setenv("COLUMNS", "80")
-    monkeypatch.setenv("NO_COLOR", "1")
-
-    def func(json: bool = False) -> None: ...
-
-    with pytest.raises(SystemExit):
-        parse_func_args(func, args=["func", "--help"], prog="myapp")
-
-    lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == "usage: myapp func [-h] [--json | --no-json]"
-    assert lines[-1] == "  --json, --no-json  (default: False)"

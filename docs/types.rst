@@ -30,8 +30,6 @@ function gets.
 Pydantic.
 
 
-.. _no-value:
-
 No value
 --------
 
