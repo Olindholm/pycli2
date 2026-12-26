@@ -41,18 +41,7 @@ if __name__ == "__main__":
     )
 ```
 
-## Dict arguments
-
-Dict parameters are passed as one or more `KEY=VALUE` pairs:
-
-```sh
-myapp show --opts name=Thor "url=https://example.com/?a=b"
-```
-
-> [!IMPORTANT]
-> **Keys cannot contain `=`.** The first `=` always separates the key from the value, so `a=b=c` is
-> read as key `a` and value `b=c`. There is no way to escape it, and quoting does not help:
-> `"a=b"=c` is the same as `a=b=c`. Values can contain `=` freely.
+See the [documentation](https://olindholm.github.io/pycli2/) for more.
 
 # Contributing
 

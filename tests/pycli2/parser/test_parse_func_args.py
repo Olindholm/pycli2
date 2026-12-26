@@ -1,9 +1,10 @@
 from collections.abc import Sequence
+from copy import copy
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union  # noqa: UP035
 
 import pytest
-from pydantic import AnyUrl
+from pydantic import AnyUrl, ValidationError
 from pytest import CaptureFixture
 
 from pycli2 import run
@@ -227,6 +228,46 @@ def test_dict_missing_separator(values: Sequence[str], capsys: CaptureFixture[st
 
     assert einfo.value.code == 2
     assert "argument --opts: expected KEY=VALUE" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "annotation, default, values, expected",
+    [
+        (list[str], ["a"], ["c"], ["c"]),
+        (tuple[str, ...], ("a",), ["c"], ("c",)),
+        (set[str], {"a"}, ["c"], {"c"}),
+        (dict[str, int], {"a": 1}, ["b=2"], {"b": 2}),
+        # Repeated flags accumulate with each other, but not with the default.
+        (list[str], ["a"], ["c", "--x", "d"], ["c", "d"]),
+        (tuple[str, ...], ("a",), ["c", "--x", "d"], ("c", "d")),
+        (set[str], {"a"}, ["c", "--x", "d"], {"c", "d"}),
+        (dict[str, int], {"a": 1}, ["b=2", "--x", "c=3"], {"b": 2, "c": 3}),
+    ],
+)
+def test_collection_default(
+    annotation: Any, default: Any, values: list[str], expected: Any
+) -> None:
+    """Passed values must replace the default, without modifying it."""
+
+    # Arrange
+    def func(x: Any = default) -> None: ...
+
+    func.__annotations__["x"] = annotation
+    original = copy(default)
+
+    # Act & Assert
+    assert parse_func_args(func, args=["func", "--x", *values]) == (func, {"x": expected})
+    assert default == original
+    assert parse_func_args(func, args=["func"]) == (func, {"x": original})
+
+
+def test_default_is_validated() -> None:
+    # Arrange
+    def func(a: int = "invalid") -> None: ...  # type: ignore[assignment]
+
+    # Act & Assert
+    with pytest.raises(ValidationError):
+        parse_func_args(func, args=["func"])
 
 
 def test_typing_generics() -> None:
