@@ -6,6 +6,7 @@ import pytest
 from pydantic import AnyUrl
 from pytest import CaptureFixture
 
+from pycli2 import run
 from pycli2._parser import parse_func_args
 
 
@@ -196,3 +197,33 @@ def test_dict_none(args: Sequence[str], vars: dict[str, Any]) -> None:
 
     # Act & Assert
     assert parse_func_args(func, args=["func", *args]) == (func, vars)
+
+
+@pytest.mark.parametrize(
+    "values, expected",
+    [
+        (["url=a?b=c"], {"url": "a?b=c"}),
+        (["id=a==b", "token=="], {"id": "a==b", "token": "="}),
+        (
+            ["empty=", "=empty-key", "key=old", "--opts", "key=last"],
+            {"empty": "", "": "empty-key", "key": "last"},
+        ),
+    ],
+)
+def test_dict_value_separators(values: Sequence[str], expected: dict[str, str]) -> None:
+    def show(opts: dict[str, str]) -> dict[str, str]:
+        return opts
+
+    assert run(show, args=["show", "--opts", *values]) == expected
+
+
+@pytest.mark.parametrize("values", [["invalid"], ["key=value", "invalid"]])
+def test_dict_missing_separator(values: Sequence[str], capsys: CaptureFixture[str]) -> None:
+    def show(opts: dict[str, str]) -> dict[str, str]:
+        return opts
+
+    with pytest.raises(SystemExit) as einfo:
+        run(show, args=["show", "--opts", *values])
+
+    assert einfo.value.code == 2
+    assert "argument --opts: expected KEY=VALUE" in capsys.readouterr().err
