@@ -12,6 +12,6 @@ For version `1.2.3`:
 Minor and patch versions are not listed here. See the
 [releases](https://github.com/Olindholm/pycli2/releases) for all versions.
 
-## 0.1
+## v0.1
 
 Initial development. Until version `1`, any release may contain breaking changes.

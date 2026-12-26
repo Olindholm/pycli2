@@ -39,7 +39,7 @@ Every merge to `master` is released automatically, as a new minor version. A pul
 breaking change must therefore also:
 
 1. Set the new major version in [version.txt].
-2. Add an entry for it to [CHANGELOG.md], with what breaks and how to upgrade.
+2. Add an entry for it to [CHANGELOG.md], titled e.g. `v2`, with what breaks and how to upgrade.
 
 This does not apply until version `1`.
 
