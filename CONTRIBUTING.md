@@ -22,6 +22,17 @@ Test-driven development is recommended:
 3. Write the simplest code that makes it pass.
 4. Refactor if needed, keeping the tests green, and repeat.
 
+### Keeping a branch up to date
+
+Merge `master` into your branch, and resolve any conflicts in the merge commit.
+
+```sh
+git fetch origin
+git merge origin/master
+```
+
+Avoid rebasing and force-pushing branches that are already pushed, as it destroys history.
+
 ## Test
 
 Run the tests the same way as CI. This also runs the Ruff (lint and format) and mypy checks, which
