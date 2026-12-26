@@ -9,4 +9,6 @@ Python library to easily parse function arguments from CLI.
    getstarted
    types
    reference
+   changelog
+   contributing
    license

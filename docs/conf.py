@@ -77,3 +77,8 @@ exclude_patterns = ["Thumbs.db", ".DS_Store", ".ipynb_checkpoints", "adr", "agen
 extensions += ["sphinx_rtd_theme"]
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["static"]
+html_css_files = ["custom.css"]
+html_theme_options = {
+    # Include the sections of all pages in the navigation menu, not only those of the current page.
+    "collapse_navigation": False,
+}

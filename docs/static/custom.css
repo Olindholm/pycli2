@@ -1,0 +1,29 @@
+/* Always show the sections of every page in the navigation menu, not only of the current page. */
+.wy-menu-vertical li.toctree-l1 > ul {
+  display: block;
+}
+
+/* The button to expand them would thus do nothing. */
+.wy-menu-vertical li.toctree-l1 > a button.toctree-expand {
+  display: none;
+}
+
+/*
+ * The theme only styles sections of the current page, on a light background. Those of other pages
+ * are on a dark one. Its rules for each level are very specific, hence !important.
+ */
+.wy-menu-vertical li.toctree-l1:not(.current) li,
+.wy-menu-vertical li.toctree-l1:not(.current) li > a,
+.wy-menu-vertical li.toctree-l1:not(.current) li > a button.toctree-expand {
+  background: transparent !important;
+  border: none !important;
+  color: #b3b3b3 !important;
+}
+
+.wy-menu-vertical li.toctree-l1:not(.current) li > a:hover {
+  background: #4e4a4a !important;
+}
+
+.wy-menu-vertical li.toctree-l1:not(.current) li.toctree-l2 > a {
+  padding: 0.4045em 2.427em;
+}

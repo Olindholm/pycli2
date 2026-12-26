@@ -19,6 +19,8 @@ from pycli2.parser import parse_func_args
 ROOT_DIR = Path(__file__).parents[1]
 DOCS_DIR = ROOT_DIR / "docs"
 README = ROOT_DIR / "README.md"
+CHANGELOG = ROOT_DIR / "CHANGELOG.md"
+VERSION_FILE = ROOT_DIR / "version.txt"
 
 CONSOLE_BLOCKS = {
     ".md": re.compile(r"^```console\n(.*?)^```$", re.MULTILINE | re.DOTALL),
@@ -124,3 +126,19 @@ def test_console_example(command: str, output: str, examples_dir: Path) -> None:
     )
 
     assert result.stdout.rstrip() == output.rstrip()
+
+
+def test_changelog_has_current_major_version() -> None:
+    """Changing version.txt releases a new major version, which must be in the changelog."""
+    version = VERSION_FILE.read_text(encoding="utf-8").strip()
+    headings = re.findall(r"^## (.+)$", CHANGELOG.read_text(encoding="utf-8"), re.MULTILINE)
+    assert version in headings
+
+
+def test_adr_numbers_are_unique() -> None:
+    """Git merges branches that add different ADRs with the same number without a conflict."""
+    names = sorted(path.name for path in (DOCS_DIR / "adr").iterdir())
+    assert [name for name in names if not re.fullmatch(r"\d{4}-.+\.md", name)] == []
+
+    numbers = [name[:4] for name in names]
+    assert [name for name in names if numbers.count(name[:4]) > 1] == []

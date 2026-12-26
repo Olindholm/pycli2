@@ -31,3 +31,13 @@ _Avoid_: Sequence, array
 **Key-Value Pairs**:
 The **Shape** of an **Argument** that takes one or more `KEY=VALUE` entries, such as for a dict.
 _Avoid_: Mapping, map
+
+**Release**:
+A published version of the package, such as `1.4`. Every merge to `master` creates one.
+
+**Major Version**:
+The **Releases** that share the number set by hand, such as `1`. Only a new one may contain breaking changes. Before `1` it is `0.1`, which makes no such promise.
+_Avoid_: Release series
+
+**Hotfix**:
+A **Release** that fixes an older **Release** without breaking anything, such as `1.4.1`.
