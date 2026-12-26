@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, List, Optional, Union  # noqa: UP035
 
 import pytest
 from pydantic import AnyUrl
@@ -227,3 +227,30 @@ def test_dict_missing_separator(values: Sequence[str], capsys: CaptureFixture[st
 
     assert einfo.value.code == 2
     assert "argument --opts: expected KEY=VALUE" in capsys.readouterr().err
+
+
+def test_typing_generics() -> None:
+    """Typing generics must work all the way from building the parser to validating the values.
+
+    An annotation the parser cannot handle crashes it while it is being built, which breaks every
+    command and --help, not just the affected function.
+
+    The noqa comments stop ruff from requiring the built-in forms (e.g. list[str] | None), which
+    are different classes at runtime and already covered by the tests above.
+    """
+
+    # Arrange
+    def func(
+        names: Optional[List[str]] = None,  # noqa: UP006, UP045
+        ages: Optional[Dict[str, int]] = None,  # noqa: UP006, UP045
+        id: Union[int, str] = 0,  # noqa: UP007
+        limit: Optional[int] = None,  # noqa: UP045
+    ) -> None: ...
+
+    args = ["--names", "Thor", "Odin", "--ages", "Thor=30", "--id", "abc"]
+
+    # Act & Assert
+    assert parse_func_args(func, args=["func", *args]) == (
+        func,
+        {"names": ["Thor", "Odin"], "ages": {"Thor": 30}, "id": "abc", "limit": None},
+    )
