@@ -20,6 +20,9 @@ def run(
     The return value of the selected function is printed to stdout, unless it is None. This function
     never returns, so code after it is not executed.
 
+    Logging is only configured if the CLI user passes a flag for how much is logged. It then sets
+    the level of the root logger, and adds a handler that writes to stderr if there is none.
+
     Args:
         callables: Callable functions possible to run (choose) from CLI.
         args: The CLI arguments to parse, or sys.argv if None.
