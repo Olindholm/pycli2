@@ -117,7 +117,7 @@ def build_site(archives_dir: Path, site: Path, max_bytes: int = MAX_SITE_BYTES) 
     if size > max_bytes:
         raise ValueError(
             f"The site is too large: {size / 1e6:.1f} MB. "
-            "See README.md on the gh-pages branch for how to reduce it."
+            "See README.md on the github-pages branch for how to reduce it."
         )
     return versions
 

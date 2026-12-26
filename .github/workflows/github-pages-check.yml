@@ -1,9 +1,9 @@
 name: GitHub Pages Check
 on:
   push:
-    branches: [gh-pages]
+    branches: [github-pages]
   pull_request:
-    branches: [gh-pages]
+    branches: [github-pages]
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # Same version as python-3-gh-pages.yml on master.
+      # Same version as python-3-github-pages.yml on master.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
