@@ -20,6 +20,14 @@ jobs:
       version: ${{ steps.info.outputs.version }}
 
     steps:
+      # Manual runs can be started from any branch, but only tags have a version.
+      - name: Verify that this is a version tag
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "::error::Must be run from a version tag (v*), not $GITHUB_REF"
+            exit 1
+          fi
+
       - name: Determine tag and version info
         id: info
         run: |
