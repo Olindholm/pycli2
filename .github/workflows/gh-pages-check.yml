@@ -1,0 +1,45 @@
+name: GitHub Pages Check
+on:
+  push:
+    branches: [gh-pages]
+  pull_request:
+    branches: [gh-pages]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: Pytest
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Same version as python-3-gh-pages.yml on master.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Test with pytest
+        run: pytest
+
+  # Has the same name as on master, so that the same branch rules can require it.
+  ci-passed:
+    name: CI Passed
+    # Must always run: a skipped job counts as passing for required checks.
+    if: ${{ always() }}
+    needs: [pytest]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify that all jobs succeeded
+        env:
+          PYTEST_RESULT: ${{ needs.pytest.result }}
+        run: |
+          echo "pytest: $PYTEST_RESULT"
+          [[ "$PYTEST_RESULT" == "success" ]]
