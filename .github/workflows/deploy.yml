@@ -1,0 +1,76 @@
+name: GitHub Pages Deploy
+# Deploys the documentation of all releases to GitHub Pages.
+# See README.md for how this works, and why.
+on:
+  # Changes to the code which builds the site.
+  push:
+    branches: [github-pages]
+  # Called by python-2-deploy.yml on master after each release.
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+# Each run deploys the entire site, so runs must not overlap. A running deployment is left to finish.
+# Only the last of the waiting runs is kept, which is fine since it includes all releases.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Documentation Site
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # When called, the default is the release tag of the caller.
+          ref: github-pages
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Download documentation of all releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Early releases have no documentation.
+          gh api "repos/$GH_REPO/releases?per_page=100" --paginate --jq '
+            .[]
+            | select(.draft | not)
+            | select(any(.assets[]; .name | startswith("docs-")))
+            | .tag_name
+          ' > tags.txt
+
+          while read -r TAGNAME; do
+            gh release download "$TAGNAME" --pattern "docs-*.tar.gz" --dir archives/
+          done < tags.txt
+
+      - name: Build site
+        run: python build_docs_site.py archives/ site/
+
+      - name: Upload
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/
+
+  publish-pages:
+    name: Publish Documentation to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: [build]
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

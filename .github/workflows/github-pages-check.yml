@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # Same version as python-3-github-pages.yml on master.
+      # Same version as deploy.yml.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"

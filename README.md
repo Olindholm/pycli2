@@ -16,32 +16,30 @@ The documentation of every release is published to GitHub Pages:
 
 ## How it works
 
-The workflows are on `master`.
-
-1. `python-2-deploy.yml` builds the documentation of a release, and attaches it to the GitHub release
-   as `docs-X.Y.Z.tar.gz`. It then triggers `python-3-github-pages.yml`.
-2. `python-3-github-pages.yml` downloads the archives of **all** releases, checks out this branch, and runs
-   `build_docs_site.py` to combine them into one site.
+1. `python-2-deploy.yml` on `master` builds the documentation of a release, and attaches it to the
+   GitHub release as `docs-X.Y.Z.tar.gz`. It then calls `deploy.yml` on this branch.
+2. `deploy.yml` downloads the archives of **all** releases, and runs `build_docs_site.py` to combine
+   them into one site.
 3. The site is deployed, replacing the previous one. If anything fails, the previous one stays up.
 
 The version selector is added when the site is built, rather than by Sphinx. All versions therefore
 have the same selector, including those released before it existed. Changing it does not require
-rebuilding old documentation, only running `python-3-github-pages.yml` again.
+rebuilding old documentation, only running `deploy.yml` again.
 
 All links are relative, so the site works both at `github.io/pycli2/` and on a custom domain.
 
 ### Making changes
 
-Open a pull request against `github-pages`. Merging it does not update the site. That happens at the next
-release, or by running `python-3-github-pages.yml` manually on `master`.
+Open a pull request against `github-pages`. Merging it deploys the site.
 
-The workflow on `master` runs `python build_docs_site.py <archives> <site>` in the root of this branch.
-Changing that interface requires a change to both branches.
+To deploy again without a change, rerun the latest _GitHub Pages Deploy_ run, or push an empty commit
+if it is too old to be rerun. There is no button to run it manually, since GitHub only supports that
+for workflows on the default branch.
 
 ### Why a separate branch?
 
-To keep `master` about the package. The downside is that the workflow and the script it runs are on
-different branches, and are thus not reviewed and tested together.
+To keep `master` about the package. `master` only contains the job which calls `deploy.yml`. The
+workflow and the script it runs are both here, so that they are changed and reviewed together.
 
 ### Why not deploy from a branch?
 
@@ -121,7 +119,9 @@ Needed once, in the repository settings:
 
 1. Under _Pages_, set _Source_ to _GitHub Actions_. Not to _Deploy from a branch_, which would publish the
    code in this branch instead of the documentation.
-2. Under _Environments_ > _github-pages_, make sure that `master` is an allowed deployment branch.
+2. Under _Environments_ > _github-pages_, allow deployments from:
+   - the tags `v*`, for releases.
+   - the branch `github-pages`, for changes to this branch.
 3. Optionally, use a custom domain:
    1. Verify the domain under _Pages_ in the GitHub **account** settings, so that nobody else can
       claim it for their site.
@@ -130,9 +130,6 @@ Needed once, in the repository settings:
    4. Enable _Enforce HTTPS_, once GitHub has issued the certificate.
 
    The `github.io` address then redirects to the custom domain, so existing links keep working.
-
-Release tags do not need to be allowed, since `python-2-deploy.yml` triggers a separate workflow on
-`master` to deploy the site.
 
 ## Run locally
 
