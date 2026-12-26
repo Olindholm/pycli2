@@ -51,6 +51,36 @@ function docstring.
         )
 
 
+Help
+----
+
+:code:`--help` is generated from the function's docstring, types, and defaults:
+
+.. code-block:: python
+
+   def show(name: str, tags: list[str] | None = None, n: int = 3) -> None:
+       """Does things.
+
+       Args:
+           name: The name.
+       """
+
+.. code-block:: console
+
+   $ myapp show --help
+   usage: myapp show [-h] --name STR [--tags STR [STR ...]] [--n INT]
+
+   Does things.
+
+   options:
+     -h, --help            show this help message and exit
+     --name STR
+     --tags STR [STR ...]  (default: None)
+     --n INT               (default: 3)
+
+Only the part of the docstring before ``Args:`` is shown, with its line breaks preserved.
+
+
 Dict arguments
 --------------
 
@@ -92,7 +122,7 @@ Values that do not match the type of the parameter give a usage error, and exit 
 .. code-block:: console
 
    $ myapp roll --sides abc
-   usage: myapp roll [-h] [--sides <class 'int'> (default: 6)]
+   usage: myapp roll [-h] [--sides INT]
    myapp roll: error: argument --sides: Input should be a valid integer, unable to parse string as an integer
 
 
@@ -123,7 +153,8 @@ Python recommends using ``None`` as the default, and assigning the actual defaul
 
        print(", ".join(names))
 
-``--help`` then shows the default as ``None``, so describe the actual default in the docstring.
+``--help`` then shows the default as ``None``, so describe the actual default in the docstring,
+before any ``Args:``.
 
 This is a well-known pitfall, see:
 
