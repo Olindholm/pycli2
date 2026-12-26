@@ -11,6 +11,7 @@ from types import NoneType, UnionType
 from typing import Annotated, Any, Literal, TypeVar, Union, get_args, get_origin
 
 from pydantic import BeforeValidator, PydanticUserError, TypeAdapter, ValidationError
+from pydantic_core import SchemaError
 from typing_extensions import override
 
 R = TypeVar("R")
@@ -88,6 +89,7 @@ def parse_func_args(
                 _check_parameter(param)
                 action, nargs = get_argtype(get_types(annotation))
                 metavar = get_metavar(annotation)
+                # Fails for types that Pydantic cannot validate.
                 _get_type_adapter(annotation)
             except TypeError as e:
                 raise TypeError(f"Function {name} has an unsupported parameter {key}: {e}!") from e
@@ -316,7 +318,7 @@ def get_metavar(annotation: Any) -> str:
     ``{red,blue}`` for ``Literal["red", "blue"]``.
 
     Raises:
-        TypeError: If an annotation, however nested, is not a class, e.g. a ``NewType``.
+        TypeError: If an annotation, or an item of a collection, is not a class, e.g. a ``NewType``.
     """
     origin, args = get_origin(annotation), get_args(annotation)
 
@@ -366,7 +368,7 @@ def _validate_type(value: Any, annotation: type) -> Any:
 def _get_type_adapter(annotation: Any) -> TypeAdapter[Any]:
     try:
         return TypeAdapter(_convert_literals(annotation))
-    except PydanticUserError as e:
+    except (PydanticUserError, SchemaError) as e:
         # Pydantic's own message is about configuring models, but remains visible as the cause.
         raise TypeError(f"Pydantic cannot validate {annotation!r}") from e
 

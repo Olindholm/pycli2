@@ -128,8 +128,9 @@ These are not supported:
 
 - Parameters without a type annotation, even if they have a default.
 - ``*args``, ``**kwargs``, and positional-only parameters.
-- Unions that mix single values, collections, and dicts, such as ``str | list[str]``.
-- Annotations that are not classes, such as ``NewType`` and ``TypeVar``.
+- Unions that mix single values, multiple values, and key-value pairs, such as ``str | list[str]``.
+- Annotations that are not classes, such as ``NewType`` and ``TypeVar``. They do work as the keys and values
+  of dicts.
 - Types that `Pydantic <https://docs.pydantic.dev/>`__ cannot validate, such as most custom classes.
 
 

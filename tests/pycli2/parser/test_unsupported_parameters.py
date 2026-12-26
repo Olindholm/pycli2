@@ -1,6 +1,7 @@
-from typing import Any, NewType, TypeVar
+from typing import Annotated, Any, NewType, TypeVar
 
 import pytest
+from pydantic import Field
 
 from pycli2.parser import parse_func_args
 
@@ -9,6 +10,9 @@ T = TypeVar("T")
 
 
 class Unsupported: ...
+
+
+InvalidPattern = Annotated[str, Field(pattern="(")]
 
 
 def supported(a: int) -> None: ...
@@ -53,6 +57,9 @@ def custom_class(bad_param: Unsupported) -> None: ...
 def custom_class_list(bad_param: list[Unsupported]) -> None: ...
 
 
+def invalid_pattern(bad_param: InvalidPattern) -> None: ...
+
+
 @pytest.mark.parametrize(
     "func, reason",
     [
@@ -69,6 +76,7 @@ def custom_class_list(bad_param: list[Unsupported]) -> None: ...
         (positional_only, "positional-only parameters are not supported"),
         (custom_class, f"Pydantic cannot validate {Unsupported!r}"),
         (custom_class_list, f"Pydantic cannot validate {list[Unsupported]!r}"),
+        (invalid_pattern, f"Pydantic cannot validate {InvalidPattern!r}"),
     ],
 )
 def test_unsupported_parameter(func: Any, reason: str) -> None:
