@@ -363,7 +363,7 @@ def test_invalid_value(
     assert stderr.endswith(f"\nmyapp func: error: argument --some-arg: {message}\n")
 
 
-def test_invalid_values(capsys: CaptureFixture[str]) -> None:
+def test_multiple_invalid_arguments(capsys: CaptureFixture[str]) -> None:
     """All arguments with invalid values must be reported at once."""
 
     # Arrange
