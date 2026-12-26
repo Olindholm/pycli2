@@ -1,0 +1,6 @@
+Annotation,Arguments,Result
+"``Annotated[int, Field(gt=0)]``",``--x 5``,``5``
+"``Annotated[int, Field(gt=0)]``",``--x 0``,*usage error*
+"``Annotated[str, Field(pattern='^[a-z]+$')]``",``--x Thor``,*usage error*
+"``Annotated[list[int], Field(min_length=2)]``",``--x 1``,*usage error*
+"``list[Annotated[int, Field(gt=0)]]``",``--x 1 0``,*usage error*
