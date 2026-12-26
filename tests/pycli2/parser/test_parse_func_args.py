@@ -364,6 +364,26 @@ def test_invalid_value(
 
 
 @pytest.mark.parametrize(
+    "annotation, expected",
+    [
+        (bytes, b"Hello"),
+        (bytes | None, b"Hello"),
+        (Annotated[bytes, "metadata"], b"Hello"),
+    ],
+)
+def test_bytes(annotation: Any, expected: Any) -> None:
+    """Bytes are sequences, but must be a single value, like strings."""
+
+    # Arrange
+    def func(x: Any) -> None: ...
+
+    func.__annotations__["x"] = annotation
+
+    # Act & Assert
+    assert parse_func_args(func, args=["func", "--x", "Hello"]) == (func, {"x": expected})
+
+
+@pytest.mark.parametrize(
     "annotation, args, value",
     [
         (Annotated[list[int], Field(min_length=2)], ["1", "2"], [1, 2]),

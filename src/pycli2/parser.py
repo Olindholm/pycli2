@@ -181,10 +181,10 @@ def get_argtype(types: Iterable[type]) -> ArgType:
 def is_sequenceish(type_: type) -> bool:
     """Returns whether the type is sequence(ish).
 
-    Sequence(ish) meaning types such as tuples, lists, sets, etc. Strings are excluded.
+    Sequence(ish) meaning types such as tuples, lists, sets, etc. Strings and bytes are excluded.
     Mappings are technically sequences but are also excluded.
     """
-    return issubclass(type_, (Sequence, AbstractSet)) and not issubclass(type_, str)
+    return issubclass(type_, (Sequence, AbstractSet)) and not issubclass(type_, (str, bytes))
 
 
 def is_mapish(type_: type) -> bool:

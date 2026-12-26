@@ -18,6 +18,7 @@ MAPISH_ARG = MapAction, "+"
         ((int,), SINGLE_ARG),
         ((bool,), SINGLE_ARG),
         ((float,), SINGLE_ARG),
+        ((bytes,), SINGLE_ARG),
         # Unions
         ((str, int, NoneType), SINGLE_ARG),
         # Tuples
