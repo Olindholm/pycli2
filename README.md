@@ -41,8 +41,7 @@ if __name__ == "__main__":
     )
 ```
 
-See the [documentation](https://olindholm.github.io/pycli2/) for more, such as how to pass dict
-arguments and how default values work.
+See the [documentation](https://olindholm.github.io/pycli2/) for more.
 
 # Contributing
 
