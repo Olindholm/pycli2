@@ -5,8 +5,9 @@ from pathlib import Path
 from typing import Annotated, Any, Dict, List, Literal, Optional, Union  # noqa: UP035
 
 import pytest
-from pydantic import AnyUrl, ValidationError
+from pydantic import AnyUrl, TypeAdapter, ValidationError
 from pytest import CaptureFixture
+from typing_extensions import TypedDict
 
 from pycli2 import run
 from pycli2.parser import parse_func_args
@@ -271,6 +272,71 @@ def test_default_is_validated() -> None:
         parse_func_args(func, args=["func"])
 
 
+INVALID_INT = "Input should be a valid integer, unable to parse string as an integer"
+INVALID_FLOAT = "Input should be a valid number, unable to parse string as a number"
+
+
+class Point(TypedDict):
+    x: int
+    y: int
+
+
+@pytest.mark.parametrize(
+    "annotation, values, message",
+    [
+        (int, ["abc"], INVALID_INT),
+        (int | None, ["abc"], INVALID_INT),
+        # The usage error must handle format characters in values
+        (list[int], ["%s"], f"item '%s': {INVALID_INT}"),
+        # Unions give one error per member
+        (int | float, ["abc"], f"{INVALID_INT}; {INVALID_FLOAT}"),
+        (Literal[1, 2] | None, ["3"], "Input should be 1 or 2"),
+        # Collections include which items failed
+        (list[int], ["1", "a", "b"], f"item 'a': {INVALID_INT}; item 'b': {INVALID_INT}"),
+        (list[int] | None, ["1", "a"], f"item 'a': {INVALID_INT}"),
+        (set[int], ["1", "a"], f"item 'a': {INVALID_INT}"),
+        (tuple[int, ...], ["1", "a"], f"item 'a': {INVALID_INT}"),
+        (dict[str, int], ["a=1", "b=c"], f"item 'b=c': {INVALID_INT}"),
+        (dict[int, int], ["1=1", "b=2"], f"item 'b=2': {INVALID_INT}"),
+        # Unions within, and of, collections
+        (list[int | float], ["a"], f"item 'a': {INVALID_INT}; item 'a': {INVALID_FLOAT}"),
+        (list[int] | set[int], ["1", "a"], f"item 'a': {INVALID_INT}"),
+        # Missing items
+        (tuple[int, int], ["1"], "item 2: Field required"),
+        (Point, ["x=1"], "item 'y': Field required"),
+    ],
+)
+def test_invalid_value(
+    annotation: Any, values: list[str], message: str, capsys: CaptureFixture[str]
+) -> None:
+    """Invalid values must give a usage error for the selected function."""
+
+    # Arrange
+    def func(some_arg: Any) -> None: ...
+
+    func.__annotations__["some_arg"] = annotation
+
+    # Act & Assert
+    with pytest.raises(SystemExit) as einfo:
+        parse_func_args(func, args=["func", "--some-arg", *values], prog="myapp")
+
+    assert einfo.value.code == 2
+
+    stderr = capsys.readouterr().err
+    assert stderr.startswith("usage: myapp func ")
+    assert stderr.endswith(f"\nmyapp func: error: argument --some-arg: {message}\n")
+
+
+def test_validation_error_in_function() -> None:
+    """Validation errors raised by the function itself are not usage errors."""
+
+    def func(a: int) -> None:
+        TypeAdapter(int).validate_python("invalid")
+
+    with pytest.raises(ValidationError):
+        run(func, args=["func", "--a", "1"])
+
+
 def test_typing_generics() -> None:
     """Typing generics must work all the way from building the parser to validating the values.
 
@@ -349,15 +415,18 @@ def test_literal(annotation: Any, values: list[str], expected: Any) -> None:
         (list[Literal[1, 2]], "3"),
     ],
 )
-def test_literal_invalid(annotation: Any, value: str) -> None:
+def test_literal_invalid(annotation: Any, value: str, capsys: CaptureFixture[str]) -> None:
     # Arrange
     def func(x: Any) -> None: ...
 
     func.__annotations__["x"] = annotation
 
     # Act & Assert
-    with pytest.raises(ValidationError):
+    with pytest.raises(SystemExit) as einfo:
         parse_func_args(func, args=["func", "--x", value])
+
+    assert einfo.value.code == 2
+    assert "error: argument --x: " in capsys.readouterr().err
 
 
 def test_any() -> None:

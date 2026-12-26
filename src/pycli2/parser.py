@@ -45,6 +45,8 @@ def parse_func_args(
 
     Raises:
         ValueError: If functions share the same name, or have a banned parameter name.
+        ValidationError: If a default value is invalid.
+        SystemExit: If the CLI arguments are invalid, or help is requested.
     """
     if args is None:
         args = sys.argv[1:]
@@ -81,7 +83,7 @@ def parse_func_args(
             metavar = str(annotation) + ("" if required else f" (default: {param.default})")
 
             funcparser.add_argument(
-                f"--{key.replace('_', '-')}",
+                _get_flag(key),
                 dest=key,
                 action=action,  # type: ignore[arg-type] # action can be None!
                 nargs=nargs,
@@ -95,12 +97,25 @@ def parse_func_args(
     cliargs = vars(rootparser.parse_args(args))
     name = cliargs.pop(FUNC_DEST)
     func, sig = funcs[name]
-    kwargs = {
-        key: _validate_type(cliargs.get(key, param.default), param.annotation)
-        for key, param in sig.parameters.items()
-    }
+    kwargs: dict[str, Any] = {}
+    for key, param in sig.parameters.items():
+        if key not in cliargs:
+            # An invalid default is a mistake by the developer, not the CLI user, so let it raise.
+            kwargs[key] = _validate_type(param.default, param.annotation)
+            continue
+
+        value = cliargs[key]
+        try:
+            kwargs[key] = _validate_type(value, param.annotation)
+        except ValidationError as e:
+            message = _format_validation_error(e, value)
+            subparser.choices[name].error(f"argument {_get_flag(key)}: {message}")
 
     return func, kwargs
+
+
+def _get_flag(key: str) -> str:
+    return f"--{key.replace('_', '-')}"
 
 
 def _format_funcs(*callables: Func[R]) -> dict[str, tuple[Func[R], Signature]]:
@@ -229,6 +244,35 @@ def get_types(*annotations: type) -> tuple[type, ...]:
 
 def _validate_type(value: Any, annotation: type) -> Any:
     return TypeAdapter(_convert_literals(annotation)).validate_python(value)
+
+
+def _format_validation_error(error: ValidationError, value: Any) -> str:
+    """Returns a single line message of all errors, including which items of the value failed."""
+    messages: list[str] = []
+    for details in error.errors():
+        item = _get_failed_item(details["loc"], value)
+        if item is None and details["type"] == "missing":
+            part = details["loc"][-1]
+            item = str(part + 1) if isinstance(part, int) else repr(part)
+
+        messages.append(details["msg"] if item is None else f"item {item}: {details['msg']}")
+
+    # Members of a union often fail for the same reason, include it only once.
+    return "; ".join(dict.fromkeys(messages))
+
+
+def _get_failed_item(loc: tuple[int | str, ...], value: Any) -> str | None:
+    """Returns the item at the error location, as entered in the CLI, or None if there is none.
+
+    The location also has parts which are not items, e.g. the failing member of a union.
+    """
+    for part in loc:
+        if isinstance(value, dict) and part in value:
+            return repr(f"{part}={value[part]}")
+        if isinstance(value, list) and isinstance(part, int) and part < len(value):
+            return repr(value[part])
+
+    return None
 
 
 def _convert_literals(annotation: Any) -> Any:

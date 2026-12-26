@@ -84,6 +84,21 @@ Values are converted to match the literal, so ``coats`` is the integer ``2``. If
 ``"2"`` are allowed, the string is used.
 
 
+Invalid values
+--------------
+
+Values that do not match the type of the parameter give a usage error, and exit code 2:
+
+.. code-block:: console
+
+   $ myapp roll --sides abc
+   usage: myapp roll [-h] [--sides <class 'int'> (default: 6)]
+   myapp roll: error: argument --sides: Input should be a valid integer, unable to parse string as an integer
+
+Invalid default values raise a ``pydantic.ValidationError`` instead, as they are a mistake in the
+code.
+
+
 Default values
 --------------
 
