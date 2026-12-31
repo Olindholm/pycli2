@@ -9,9 +9,25 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pipx run pre-commit run --all-files --show-diff-on-failure
 
-  # This workflow will run pytest and lint with a variety of Python versions.
-  # https://docs.github.com/en/actions/tutorials/build-and-test-code/python#testing-your-code
+  mypy:
+    name: Mypy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: pip install uv
+      - run: uv pip install --system .[dev]
+      - run: mypy .
+
   pytest:
     name: Pytest
     runs-on: ${{ matrix.os }}
@@ -28,9 +44,8 @@ jobs:
           - "3.14"
         resolution:
           - highest
-          # - lowest
           - lowest-direct
-        # The package has no OS-specific code, so a single Windows job is enough.
+        # A single Windows job is enough for packages with no OS-specific code.
         include:
           - os: windows-latest
             python-version: "3.14"
@@ -38,51 +53,24 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Install uv
-        run: pip install uv
-
-      - name: Install Package
-        run:
-          uv pip install
-            --system
-            --resolution ${{ matrix.resolution }}
-            .[dev]
-
-      - name: Test with pytest
-        run:
-          pytest
-            --doctest-modules
+      - run: pip install uv
+      - run: uv pip install --system --resolution ${{ matrix.resolution }} .[dev]
+      - run: pytest --doctest-modules
 
   docs:
     name: Build Documentation
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v5
-
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-
-      - name: Install uv
-        run: pip install uv
-
-      - name: Install Package
-        run:
-          uv pip install
-            --system
-            .[dev]
-
-      - name: Build Sphinx Documentation
-        run:
-          sphinx-build -M html docs/ dist/
+      - run: pip install uv
+      - run: uv pip install --system .[dev]
+      - run: sphinx-build -M html docs/ dist/
 
   # Single check that branch rules can require, so that they don't need to
   # list every matrix combination.
@@ -90,15 +78,8 @@ jobs:
     name: CI Passed
     # Must always run: a skipped job counts as passing for required checks.
     if: ${{ always() }}
-    needs: [pytest, docs]
+    needs: [lint, mypy, pytest, docs]
     runs-on: ubuntu-latest
-
     steps:
       - name: Verify that all jobs succeeded
-        env:
-          PYTEST_RESULT: ${{ needs.pytest.result }}
-          DOCS_RESULT: ${{ needs.docs.result }}
-        run: |
-          echo "pytest: $PYTEST_RESULT"
-          echo "docs: $DOCS_RESULT"
-          [[ "$PYTEST_RESULT" == "success" && "$DOCS_RESULT" == "success" ]]
+        run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}

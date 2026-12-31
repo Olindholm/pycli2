@@ -9,8 +9,24 @@ installation, a minimal usage example, and links. Don't document the same thing 
 
 Install in edit mode, with dev dependencies using your python package manager of choice.
 E.g. [pip](https://pip.pypa.io/en/stable/installation/) or [uv](https://docs.astral.sh/uv/).
+
 ```sh
 uv pip install -e .[dev]
+```
+
+## Checks
+
+Formatting and linting run with [pre-commit](https://pre-commit.com), locally and in CI.
+Install it once to run them on every commit:
+
+```sh
+uvx pre-commit install
+```
+
+Or run them on all files:
+
+```sh
+uvx pre-commit run --all-files
 ```
 
 ## Workflow
@@ -43,10 +59,10 @@ breaking change must therefore also:
 
 ## Test
 
-Run the tests the same way as CI. This also runs the Ruff (lint and format) and mypy checks, which
-are enabled in [pyproject.toml].
+Run the type checks and the tests the same way as CI.
 
 ```sh
+mypy .
 pytest --doctest-modules
 ```
 
@@ -73,5 +89,4 @@ the [github-pages branch](https://github.com/Olindholm/pycli2/tree/github-pages)
 <!-- Full URLs, since this file is also included in the Sphinx documentation. -->
 [docs/]: https://github.com/Olindholm/pycli2/tree/master/docs
 [CHANGELOG.md]: https://github.com/Olindholm/pycli2/blob/master/CHANGELOG.md
-[pyproject.toml]: https://github.com/Olindholm/pycli2/blob/master/pyproject.toml
 [version.txt]: https://github.com/Olindholm/pycli2/blob/master/version.txt
