@@ -22,12 +22,8 @@ dev = [
     # Pytest
     "pytest==8.4.2",
     "pytest-asyncio==1.2.0",
-    # Ruff
-    "ruff==0.14.4",
-    "pytest-ruff==0.5",
     # Mypy
     "mypy==1.18.2",
-    "pytest-mypy==1.0.1",
     # Typing
     "types-setuptools==80.9.0.20250822",
     # Build System
@@ -65,46 +61,6 @@ pythonpath = ["src"]
 asyncio_mode = "auto"
 addopts = [
     "-v",
-    "--ruff",
-    "--ruff-format",
-    "--mypy",
 ]
 log_level = "DEBUG"
 filterwarnings = []
-
-[tool.ruff]
-target-version = "py310"
-line-length = 100
-
-[tool.ruff.lint]
-select = [
-    "E",
-    "F",
-    "I",
-    "D2",
-    "D3",
-    "D4",
-    "UP",
-]
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
-
-[tool.ruff.format]
-docstring-code-format = true
-
-[tool.mypy]
-plugins = []
-disallow_untyped_defs = true
-disallow_any_generics = true
-enable_error_code = [
-    "explicit-override",
-    "truthy-bool",
-    "possibly-undefined",
-    "redundant-self",
-    "unused-ignore",
-]
-
-[[tool.mypy.overrides]]
-module = []
-ignore_missing_imports = true

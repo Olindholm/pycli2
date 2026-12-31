@@ -2,25 +2,27 @@
 
 Python library to auto parse command line args from function typing.
 
-# Overview
+## Overview
 
 This package simplfies the creation of CLI apps, by analysing the typing of python functions and
 parsing command line arguments.
 
-# Installation
+## Installation
 
 The python package, both wheel and source distribution is available at
 [PyPI pycli2 project](https://pypi.org/project/pycli2/). Install using your python package manager
 of choice. E.g. [pip](https://pip.pypa.io/en/stable/installation/) or
 [uv](https://docs.astral.sh/uv/).
+
 ```sh
 uv pip install pycli2
 ```
 
-# Usage
+## Usage
 
 The package comes with a demo CLI, which the source can be view at
 [src/pycli2/\_\_main\_\_.py](src/pycli2/__main__.py). It can be accessed by running
+
 ```sh
 python -m pycli2 --help
 ```
@@ -56,10 +58,10 @@ Hello Thor and Odin!
 
 See the [documentation](https://olindholm.github.io/pycli2/) for more.
 
-# Contributing
+## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-# License
+## License
 
 This project is licensed under the [GNU General Public License v3.0 only](LICENSE.md).
