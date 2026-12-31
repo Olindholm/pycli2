@@ -22,8 +22,6 @@ dev = [
     # Pytest
     "pytest==8.4.2",
     "pytest-asyncio==1.2.0",
-    # Pre-commit
-    "pre-commit==4.3.0",
     # Mypy
     "mypy==1.18.2",
     # Typing
