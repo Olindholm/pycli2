@@ -17,7 +17,7 @@ The documentation of every release is published to GitHub Pages:
 
 ## How it works
 
-1. `python-1-release.yml` on a Major Branch, such as `v1`, builds the documentation of a release, and
+1. `python-release.yml` on a Major Branch, such as `v1`, builds the documentation of a release, and
    attaches it to the GitHub release as `docs-X.Y.Z.tar.gz`. It then calls `deploy.yml` on this branch.
 2. `deploy.yml` downloads the archives of **all** releases, and runs `build_docs_site.py` to combine
    them into one site.
