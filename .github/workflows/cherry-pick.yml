@@ -1,0 +1,69 @@
+name: Cherry-pick
+# Runs cherry-pick.sh for comments on pull requests, such as "/cherry-pick v1 master".
+on:
+  # Has write access, also for pull requests from forks, so never run any of their code here.
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  cherry-pick:
+    name: Cherry-pick
+    if: >-
+      ${{ github.event.issue.pull_request && startsWith(github.event.comment.body, '/cherry-pick')
+      }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Anyone can comment in a public repository.
+      - name: Verify that the author of the comment has write access
+        id: access
+        env:
+          AUTHOR: ${{ github.event.comment.user.login }}
+        run: |
+          permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$AUTHOR/permission" --jq .permission)
+          if [[ $permission =~ ^(admin|write)$ ]]; then
+            echo "allowed=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "Ignored, since $AUTHOR has no write access."
+          fi
+
+      - uses: actions/checkout@v5
+        if: ${{ steps.access.outputs.allowed }}
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Create pull requests
+        if: ${{ steps.access.outputs.allowed }}
+        env:
+          NUMBER: ${{ github.event.issue.number }}
+          COMMENT: ${{ github.event.comment.body }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          read -r command arguments <<<"${COMMENT//$'\r'/}"
+          if [ "$command" != /cherry-pick ]; then
+            exit
+          fi
+          read -ra branches <<<"$arguments"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          reply=$RUNNER_TEMP/reply.md
+          status=0
+          if [ ${#branches[@]} = 0 ]; then
+            echo "Say where to, such as \`/cherry-pick v1\` or \`/cherry-pick v1 master\`." >"$reply"
+            status=1
+          else
+            .github/scripts/cherry-pick.sh "$NUMBER" "${branches[@]}" >"$reply" || status=$?
+            if [ "$status" != 0 ]; then
+              echo "Not everything was cherry-picked. [Details]($RUN)" >>"$reply"
+            fi
+          fi
+          cat "$reply"
+          gh pr comment "$NUMBER" --body-file "$reply"
+          exit "$status"

@@ -1,100 +1,61 @@
 {
-    // Hide files ignored by git
-    "explorer.excludeGitIgnore": true,
-    "files.exclude": {
-        ".venv/*": true,
-        "**/__pycache__": true,
-        "**/*.egg-info": true,
-        "**/.pytest_cache": true,
-        "**/.ruff_cache": true,
-        "**/.mypy_cache": true,
-        "jellyfin/config/*": true,
-        "jellyseerr/config/*": true,
-        "plex/config/*": true,
-        "prowlarr/config/*": true,
-        "radarr/config/*": true,
-    },
-    "files.watcherExclude": {
-        ".venv/*": true,
-        "**/__pycache__": true,
-        "**/*.egg-info": true,
-        "**/.pytest_cache": true,
-        "**/.ruff_cache": true,
-        "**/.mypy_cache": true,
-        "jellyfin/config/*": true,
-        "jellyseerr/config/*": true,
-        "plex/config/*": true,
-        "prowlarr/config/*": true,
-        "radarr/config/*": true,
-    },
+  // Generated files: hide them, and don't watch them for changes
+  "files.exclude": {
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/.mypy_cache": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true,
+    "**/*.egg-info": true
+  },
+  "files.watcherExclude": {
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/.mypy_cache/**": true,
+    "**/.pytest_cache/**": true,
+    "**/.ruff_cache/**": true,
+    "**/*.egg-info/**": true
+  },
 
-    // Formatting
-    "files.eol": "\n",
-    "files.insertFinalNewline": true,
-    "files.trimTrailingWhitespace": true,
-    "files.trimFinalNewlines": true,
+  // All files
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "files.trimTrailingWhitespace": true,
+  "editor.rulers": [
+    100
+  ],
 
-    // Set tab indention 4 spaces.
-    // The number of spaces a tab is equal to. This setting is overridden
-    // based on the file contents when `editor.detectIndentation` is true.
-    "editor.tabSize": 4,
+  // Commit messages: aim for 50, at most 72
+  "[git-commit]": {
+    "editor.rulers": [
+      50,
+      72
+    ]
+  },
 
-    // Insert spaces when pressing Tab. This setting is overriden
-    // based on the file contents when `editor.detectIndentation` is true.
-    "editor.insertSpaces": true,
+  // Markdown, YAML and JSON: Prettier
+  "[markdown][yaml][dockercompose][json][jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
 
-    // When opening a file, `editor.tabSize` and `editor.insertSpaces`
-    // will be detected based on the file contents. Set to false to keep
-    // the values you've explicitly set, above.
-    "editor.detectIndentation": false,
+  // TOML: Tombi
+  "[toml]": {
+    "editor.defaultFormatter": "tombi-toml.tombi",
+    "editor.formatOnSave": true
+  },
 
-    "editor.rulers": [88, 100],
+  // Python: Ruff formats and sorts imports
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
 
-    // Perform a login for terminals
-    "terminal.integrated.defaultProfile.linux": "bash",
-    "terminal.integrated.profiles.linux": {
-        "bash": {
-            "path": "bash",
-            "icon": "terminal-bash",
-            "args": [
-                "-l"
-            ]
-        }
-    },
-
-    // Python
-    "python.languageServer": "Pylance",
-    "python.defaultInterpreterPath": ".venv/bin/python",
-    "python.terminal.activateEnvironment": true,
-    "python.terminal.activateEnvInCurrentTerminal": true,
-    "python.analysis.importFormat": "relative",
-    "[python]": {
-        "editor.formatOnSave": true,
-        "editor.defaultFormatter": "charliermarsh.ruff",
-        "editor.codeActionsOnSave": {
-            "source.organizeImports": "explicit",
-        },
-    },
-    "mypy-type-checker.importStrategy": "fromEnvironment",
-    "mypy-type-checker.severity": {
-        "error": "Warning",
-        "note": "Information",
-    },
-    "mypy-type-checker.args": [
-        "--ignore-missing-import",
-        "--disallow-untyped-defs",
-        "--disallow-any-generics",
-        "--enable-error-code",
-        "unused-awaitable",
-        "--enable-error-code",
-        "unused-ignore",
-        "--enable-error-code",
-        "redundant-self",
-        "--enable-error-code",
-        "possibly-undefined",
-        "--enable-error-code",
-        "truthy-bool",
-        "--enable-error-code",
-        "explicit-override",
-    ],
+  // PyCLI2's own
+  "python.analysis.importFormat": "relative",
+  "mypy-type-checker.importStrategy": "fromEnvironment"
 }

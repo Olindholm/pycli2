@@ -1,0 +1,4 @@
+# Checks that links to other files work. Only loaded by the pre-commit hook, which installs the rule.
+# In .markdownlint-cli2.yaml, it would break editors that don't have the rule installed.
+customRules:
+  - markdownlint-rule-relative-links

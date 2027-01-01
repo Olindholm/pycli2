@@ -27,12 +27,13 @@ The package comes with a demo CLI, which the source can be view at
 python -m pycli2 --help
 ```
 
-In order to make your own CLI, simply import `pycli2` and use the `pycli2.run` function.
-Provide it with functions, and it'll automatically create a CLI app from the function
-typing and function docstring.
+In order to make your own CLI, simply import `pycli2` and use the `pycli2.run` function. Provide it
+with functions, and it'll automatically create a CLI app from the function typing and function
+docstring.
 
 <!-- The example is included in docs/getstarted.rst, and run by tests/test_docs.py. -->
 <!-- example start -->
+
 ```python
 import pycli2
 
@@ -54,6 +55,7 @@ $ python greet.py greet --names Thor Odin --times 2
 Hello Thor and Odin!
 Hello Thor and Odin!
 ```
+
 <!-- example end -->
 
 See the [documentation](https://olindholm.github.io/pycli2/) for more.

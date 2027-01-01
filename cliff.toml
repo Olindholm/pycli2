@@ -1,0 +1,38 @@
+# Release notes, from the commits that .github/scripts/release.sh selects.
+# https://git-cliff.org/docs/configuration
+
+[changelog]
+body = """
+{% for group, commits in commits | group_by(attribute="group") %}
+## {{ group | striptags | trim }}
+{% for commit in commits %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message }}\
+{% if commit.breaking and commit.breaking_description != commit.message %}
+
+{{ commit.breaking_description | trim | indent(prefix="  ", first=true) }}
+{% endif %}\
+{% endfor %}
+{% endfor %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+# Any type can be breaking, also those that otherwise release nothing.
+protect_breaking_commits = true
+commit_preprocessors = [
+  # Added to pull requests by Claude Code. Would otherwise become a part of the footer above it.
+  { pattern = '(?m)^.*Generated with \[Claude Code\].*$', replace = "" },
+]
+# The groups are sorted by the numbers in the comments, which are then removed.
+# Commits in "Features" release a minor version, and all others a patch version.
+commit_parsers = [
+  { message = '^docs\(repo\)', skip = true },
+  { message = "^feat", group = "<!-- 1 -->Features" },
+  { message = "^fix", group = "<!-- 2 -->Bug Fixes" },
+  { message = "^perf", group = "<!-- 3 -->Performance" },
+  { message = "^revert", group = "<!-- 4 -->Reverted" },
+  { message = "^docs", group = "<!-- 5 -->Documentation" },
+  { message = ".*", group = "<!-- 6 -->Other", skip = true },
+]
