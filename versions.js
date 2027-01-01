@@ -5,7 +5,7 @@
 
 (() => {
   // The script is in the site root. Resolving from it works at any page depth, and regardless of
-  // whether the site is served from a domain root or a sub path (e.g. github.io/pycli2/).
+  // whether the site is served from a domain root or a sub path (e.g. github.io/example/).
   const root = new URL(".", document.currentScript.src);
   const current = window.location.pathname.slice(root.pathname.length).split("/")[0];
 

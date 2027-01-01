@@ -13,7 +13,7 @@ def make_archive(directory: Path, version: str) -> None:
     source = directory / version
     files = {
         "html/index.html": PAGE.format(version),
-        "html/_api/pycli2.html": PAGE.format(version),
+        "html/_api/example.html": PAGE.format(version),
         "html/_static/css/fonts/font.woff2": "font",
         "html/_static/css/fonts/font.woff": "font",
         "html/_static/fonts/Lato/font.ttf": "font",
@@ -50,7 +50,7 @@ def test_latest_is_the_newest_version(site: Path) -> None:
 
 def test_selector_path_follows_page_depth(site: Path) -> None:
     assert 'src="../versions.js"' in (site / "v0.1.2/index.html").read_text()
-    assert 'src="../../versions.js"' in (site / "v0.1.2/_api/pycli2.html").read_text()
+    assert 'src="../../versions.js"' in (site / "v0.1.2/_api/example.html").read_text()
     assert (site / "versions.js").is_file()
 
 
