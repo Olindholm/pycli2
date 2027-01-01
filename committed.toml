@@ -1,0 +1,23 @@
+style = "conventional"
+# The same types as in cliff.toml, which decides what they release.
+allowed_types = [
+  "build",
+  "chore",
+  "ci",
+  "docs",
+  "feat",
+  "fix",
+  "perf",
+  "refactor",
+  "revert",
+  "style",
+  "test",
+]
+subject_length = 72
+# Off, since squashed commits get the description of the pull request, which isn't wrapped.
+line_length = 0
+subject_capitalized = true
+no_fixup = false
+# Only recognizes lowercase words, so "Added" still passes. Reported as a bug:
+# https://github.com/crate-ci/committed/issues/535
+imperative_subject = true

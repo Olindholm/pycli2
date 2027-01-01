@@ -1,0 +1,65 @@
+name: New Major Branch
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to create from master and release right away, such as v2
+        required: true
+
+permissions:
+  actions: write
+  checks: read
+  contents: write
+  issues: write
+
+concurrency: new-major-branch
+
+jobs:
+  create:
+    name: Create
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ inputs.branch }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Verify that this is the next Major Branch
+        run: |
+          newest=$(git branch --remotes --format='%(refname:lstrip=3)' |
+            { grep -E '^v[0-9]+$' || true; } | sort -V | tail -n 1)
+          if [ -n "$newest" ]; then allowed="v$((${newest#v} + 1))"; else allowed="v0 v1"; fi
+          if [[ ! " $allowed " == *" $BRANCH "* ]]; then
+            echo "::error::Must be one of: $allowed"
+            exit 1
+          fi
+
+      # Without it, the release can't even start.
+      - name: Verify that the documentation site has a branch
+        run: |
+          if ! git rev-parse --quiet --verify origin/github-pages >/dev/null; then
+            echo "::error::Create the branch github-pages first: https://github.com/Olindholm/groundwork/blob/master/docs/python.md#create-the-documentation-site"
+            exit 1
+          fi
+
+      - name: Verify that master has passed the checks
+        run: |
+          conclusion=$(gh api --method GET "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD)/check-runs" \
+            -f check_name="CI Passed" --jq '.check_runs[0].conclusion')
+          if [ "$conclusion" != success ]; then
+            echo "::error::CI has not passed on the latest commit on master"
+            exit 1
+          fi
+
+      - name: Create the branch
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/heads/$BRANCH" -f sha="$(git rev-parse HEAD)"
+          gh label create "backport $BRANCH" --force --description "Copy this change to $BRANCH"
+
+      # Branches created by a workflow don't start others.
+      - name: Release
+        run: gh workflow run python-1-release.yml --ref "$BRANCH"

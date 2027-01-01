@@ -9,18 +9,21 @@ import shutil
 import subprocess
 import sys
 import textwrap
+from collections.abc import Mapping, Sequence
+from datetime import date, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Literal
+from uuid import UUID
 
 import pytest
+from pydantic import Field
 
 from pycli2.parser import parse_func_args
 
 ROOT_DIR = Path(__file__).parents[1]
 DOCS_DIR = ROOT_DIR / "docs"
 README = ROOT_DIR / "README.md"
-CHANGELOG = ROOT_DIR / "CHANGELOG.md"
-VERSION_FILE = ROOT_DIR / "version.txt"
 
 CONSOLE_BLOCKS = {
     ".md": re.compile(r"^```console\n(.*?)^```$", re.MULTILINE | re.DOTALL),
@@ -31,15 +34,21 @@ CONSOLE_BLOCKS = {
 USAGE_ERROR = "*usage error*"
 """Result in the tables for arguments that are not accepted."""
 
-TABLE_IMPORTS = """
-from collections.abc import *
-from datetime import *
-from decimal import *
-from pathlib import *
-from typing import *
-from uuid import *
-from pydantic import *
-"""
+TABLE_NAMES = {
+    "Annotated": Annotated,
+    "Any": Any,
+    "Decimal": Decimal,
+    "Field": Field,
+    "Literal": Literal,
+    "Mapping": Mapping,
+    "Path": Path,
+    "Sequence": Sequence,
+    "UUID": UUID,
+    "date": date,
+    "datetime": datetime,
+    "timedelta": timedelta,
+}
+"""Names that the tables can use, besides built-in ones and the enums in paint.py."""
 
 
 def get_table_rows() -> list[Any]:
@@ -58,9 +67,7 @@ def get_table_rows() -> list[Any]:
 @pytest.fixture(scope="module")
 def table_namespace() -> dict[str, Any]:
     """Names that the tables can use, including the enums shown in the documentation."""
-    namespace = runpy.run_path(str(DOCS_DIR / "examples" / "paint.py"))
-    exec(TABLE_IMPORTS, namespace)
-    return namespace
+    return runpy.run_path(str(DOCS_DIR / "examples" / "paint.py")) | TABLE_NAMES
 
 
 @pytest.mark.parametrize("annotation, args, result", get_table_rows())
@@ -118,6 +125,7 @@ def test_console_example(command: str, output: str, examples_dir: Path) -> None:
     result = subprocess.run(
         [sys.executable, *shlex.split(command)[1:]],
         cwd=examples_dir,
+        check=False,
         # Argparse wraps its messages to the width of the terminal.
         env={**os.environ, "PYTHONPATH": str(ROOT_DIR / "src"), "COLUMNS": "80", "NO_COLOR": "1"},
         stdout=subprocess.PIPE,
@@ -126,13 +134,6 @@ def test_console_example(command: str, output: str, examples_dir: Path) -> None:
     )
 
     assert result.stdout.rstrip() == output.rstrip()
-
-
-def test_changelog_has_current_major_version() -> None:
-    """Changing version.txt releases a new major version, which must be in the changelog."""
-    version = VERSION_FILE.read_text(encoding="utf-8").strip()
-    headings = re.findall(r"^## (.+)$", CHANGELOG.read_text(encoding="utf-8"), re.MULTILINE)
-    assert f"v{version}" in headings
 
 
 def test_adr_numbers_are_unique() -> None:

@@ -1,0 +1,15 @@
+{
+  "printWidth": 100,
+  "proseWrap": "always",
+  "overrides": [
+    {
+      "files": [
+        "*.json",
+        ".prettierrc"
+      ],
+      "options": {
+        "printWidth": 1
+      }
+    }
+  ]
+}

@@ -1,12 +1,18 @@
 {
-    "recommendations": [
-        // Python
-        "ms-python.python",
-        "ms-python.mypy-type-checker",
-        "charliermarsh.ruff",
-        // TOML
-        "tamasfe.even-better-toml",
-        // YAML
-        "redhat.vscode-yaml",
-    ],
+  "recommendations": [
+    // Markdown, YAML and JSON
+    "esbenp.prettier-vscode",
+    "DavidAnson.vscode-markdownlint",
+
+    // TOML
+    "tombi-toml.tombi",
+
+    // Python
+    "charliermarsh.ruff",
+    "ms-python.mypy-type-checker",
+    "ms-python.python",
+
+    // Shell scripts
+    "timonwong.shellcheck"
+  ]
 }
