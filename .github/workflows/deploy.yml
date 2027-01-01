@@ -5,7 +5,7 @@ on:
   # Changes to the code which builds the site.
   push:
     branches: [github-pages]
-  # Called by python-1-release.yml on Major Branches after each release.
+  # Called by python-release.yml on Major Branches after each release.
   workflow_call: {}
 
 permissions:
