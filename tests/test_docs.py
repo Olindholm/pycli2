@@ -19,8 +19,6 @@ from pycli2.parser import parse_func_args
 ROOT_DIR = Path(__file__).parents[1]
 DOCS_DIR = ROOT_DIR / "docs"
 README = ROOT_DIR / "README.md"
-CHANGELOG = ROOT_DIR / "CHANGELOG.md"
-VERSION_FILE = ROOT_DIR / "version.txt"
 
 CONSOLE_BLOCKS = {
     ".md": re.compile(r"^```console\n(.*?)^```$", re.MULTILINE | re.DOTALL),
@@ -59,7 +57,7 @@ def get_table_rows() -> list[Any]:
 def table_namespace() -> dict[str, Any]:
     """Names that the tables can use, including the enums shown in the documentation."""
     namespace = runpy.run_path(str(DOCS_DIR / "examples" / "paint.py"))
-    exec(TABLE_IMPORTS, namespace)
+    exec(TABLE_IMPORTS, namespace)  # noqa: S102
     return namespace
 
 
@@ -118,6 +116,7 @@ def test_console_example(command: str, output: str, examples_dir: Path) -> None:
     result = subprocess.run(
         [sys.executable, *shlex.split(command)[1:]],
         cwd=examples_dir,
+        check=False,
         # Argparse wraps its messages to the width of the terminal.
         env={**os.environ, "PYTHONPATH": str(ROOT_DIR / "src"), "COLUMNS": "80", "NO_COLOR": "1"},
         stdout=subprocess.PIPE,
@@ -126,13 +125,6 @@ def test_console_example(command: str, output: str, examples_dir: Path) -> None:
     )
 
     assert result.stdout.rstrip() == output.rstrip()
-
-
-def test_changelog_has_current_major_version() -> None:
-    """Changing version.txt releases a new major version, which must be in the changelog."""
-    version = VERSION_FILE.read_text(encoding="utf-8").strip()
-    headings = re.findall(r"^## (.+)$", CHANGELOG.read_text(encoding="utf-8"), re.MULTILINE)
-    assert f"v{version}" in headings
 
 
 def test_adr_numbers_are_unique() -> None:

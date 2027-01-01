@@ -1,69 +1,129 @@
 name: Python Release
 on:
-  workflow_run:
-    workflows: ["Python Check"]
-    types: [completed]
-    branches: [master]
+  push:
+    branches: ["v[0-9]+"]
+  # Started by "New Major Branch".
+  workflow_dispatch: {}
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
+
+concurrency: release-${{ github.ref_name }}
 
 jobs:
-  tag:
-    name: Create Release Version
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-latest
+  check:
+    name: Check
+    uses: ./.github/workflows/python-0-check.yml
 
+  version:
+    name: Determine Version
+    runs-on: ubuntu-latest
+    needs: [check]
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v5
         with:
-          # workflow_run defaults to the latest commit on master, which may not
-          # be the commit that was checked.
-          ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 65535 # Full branch history (or at least most of it)
-
-      - name: Calculate version
-        id: info
-        env:
-          VFILE: version.txt
+          fetch-depth: 0
+      # Fails if this isn't a Major Branch, or has a breaking change that it can't release.
+      - id: version
         run: |
-          # Ensure repository is not shallow
-          SHALLOW=$(git rev-parse --is-shallow-repository)
-          if [[ "$SHALLOW" == "true" ]]; then
-            echo "Repository is shallow! Version calculation could be inaccurate!"
-            exit 92
-          fi
+          .github/scripts/release.sh check "$GITHUB_REF_NAME"
+          tag=$(.github/scripts/release.sh version "$GITHUB_REF_NAME")
+          echo "tag=$tag" | tee -a "$GITHUB_OUTPUT"
 
-          # Calculate version
-          BASE=$(cat $VFILE)
-          VCOMMIT=$(git log --first-parent -1 --pretty=%H -- $VFILE)
-          SUFFIX=$(git rev-list --first-parent --count $VCOMMIT..HEAD)
-          VERSION=$BASE.$SUFFIX
-
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-
-      - name: Set tag info
-        id: taginfo
-        env:
-          TAGNAME: v${{ steps.info.outputs.version }}
-          MESSAGE: ""
-        run: |
-          echo "tagname=${TAGNAME}" >> "$GITHUB_OUTPUT"
-          echo "message=${MESSAGE}" >> "$GITHUB_OUTPUT"
-
-      - name: Tag version
-        uses: rickstaa/action-create-tag@v1
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: [version]
+    if: ${{ needs.version.outputs.tag }}
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
         with:
-          tag: ${{ steps.taginfo.outputs.tagname }}
-          message: ${{ steps.taginfo.outputs.message }}
+          python-version: "3.12"
+      - run: pip install uv
+      - run: uv version --frozen "${TAG#v}"
+      - run: uv build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: |
+            dist/*.tar.gz
+            dist/*.whl
 
-      # Because GitHub's own push actions can't trigger flows themselves,
-      # we have to trigger the flow manually.
-      # https://stackoverflow.com/a/73974083/1062668
-      - name: Trigger release flows
-        env:
-          TAGNAME: ${{ steps.taginfo.outputs.tagname }}
-          GH_TOKEN: ${{ github.token }}
+      - name: Build documentation
         run: |
-          gh workflow run python-2-deploy.yml --ref $TAGNAME
+          export PACKAGE_VERSION=${TAG#v}
+          uv pip install --system . --group dev
+          sphinx-build -M html docs/ build/docs/
+          tar -C build/docs/ -czf "docs-$PACKAGE_VERSION.tar.gz" doctrees html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs
+          path: docs-*.tar.gz
+
+  publish-github:
+    name: Publish to GitHub
+    runs-on: ubuntu-latest
+    needs: [version, build]
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist/
+          merge-multiple: true
+      # Also creates the tag, so that there is none if the checks or the build fail.
+      - name: Create tag and release
+        run: |
+          .github/scripts/release.sh notes "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          newest=$({ git tag --list 'v*.*.*'; echo "$TAG"; } | sort -V | tail -n 1)
+          latest=$([ "$newest" = "$TAG" ] && echo true || echo false)
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" --latest="$latest"
+
+  update-release-pull-request:
+    name: Update the Next Release Pull Request
+    runs-on: ubuntu-latest
+    needs: [publish-github]
+    permissions:
+      actions: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh workflow run release-pull-request.yml --ref master
+
+  publish-pypi:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    needs: [build, publish-github]
+    environment: pypi
+    permissions:
+      id-token: write # Needed for trusted publishing.
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: package
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  # The site is built from the documentation of all releases, so this release must be published first.
+  # See the README of the github-pages branch.
+  publish-github-pages:
+    name: Publish Documentation
+    needs: [publish-github]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: Olindholm/pycli2/.github/workflows/deploy.yml@github-pages

@@ -1,8 +1,11 @@
+# Installs the hook for commit messages too.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      - id: check-merge-conflict
       - id: check-json
         exclude: ^\.vscode/ # Has comments, which JSON doesn't allow.
       - id: check-toml
@@ -11,16 +14,80 @@ repos:
       - id: mixed-line-ending
         args: [--fix=lf]
       - id: trailing-whitespace
+        exclude: ^LICENSE\.md$ # Has line breaks that are written as two spaces.
+
+  # Unlike check-merge-conflict, finds conflicts that are already committed, without also finding
+  # headings in reStructuredText, which can be underlined with "=======".
+  - repo: local
+    hooks:
+      - id: merge-conflicts
+        name: check for merge conflicts
+        language: pygrep
+        entry: ^(<<<<<<<|>>>>>>>)( |$)
+        types: [text]
+      # Renovate adds this line before it runs Copier, which removes it. If Copier fails, Renovate
+      # still opens a pull request, which would otherwise look like a finished update.
+      - id: failed-update
+        name: check for failed updates of groundwork (run "copier update" on this branch)
+        language: pygrep
+        entry: "^#copier updated"
+        files: ^\.copier-answers\.yml$
+
+  # Prettier has no maintained repository for pre-commit.
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier
+        language: node
+        entry: prettier --write --ignore-unknown
+        additional_dependencies: ["prettier@3.10.3"]
+        types_or: [markdown, yaml, json]
+        exclude: ^(LICENSE\.md|\.copier-answers\.yml)$
+
+  - repo: https://github.com/tombi-toml/tombi-pre-commit
+    rev: v1.12.11
+    hooks:
+      - id: tombi-format
+        exclude: &uv-lock (^|/)uv\.lock$ # Written by uv, in its own format.
+      - id: tombi-lint
+        exclude: *uv-lock
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
+        args: [--config, links.markdownlint-cli2.yaml]
+        additional_dependencies: ["markdownlint-rule-relative-links@5.1.4"]
         exclude: ^LICENSE\.md$
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.14.4
+    rev: v0.17.8
     hooks:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged changes)
+      # Nothing is staged in CI, so this checks all commits instead.
+      - id: gitleaks
+        alias: gitleaks-history
+        name: gitleaks (history)
+        entry: gitleaks git --redact --no-banner
+        always_run: true
+
+  - repo: https://github.com/crate-ci/committed
+    rev: v1.1.12
+    hooks:
+      - id: committed
+        # Git's own messages for merges don't follow Conventional Commits.
+        entry:
+          bash -c 'git rev-parse --quiet --verify MERGE_HEAD >/dev/null || exec "$@"' -- committed

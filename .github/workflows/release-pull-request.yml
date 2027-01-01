@@ -1,0 +1,71 @@
+name: Release Pull Request
+on:
+  push:
+    branches: [master]
+  # Started after each release, since that changes the next version.
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency: release-pull-request
+
+jobs:
+  update:
+    name: Update
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Create or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch=$(git branch --remotes --format='%(refname:lstrip=3)' |
+            { grep -E '^v[0-9]+$' || true; } | sort -V | tail -n 1)
+          if [ -z "$branch" ]; then
+            echo "Nothing to do, since there is no Major Branch yet."
+            exit
+          fi
+
+          # Those into older Major Branches can't be released anymore.
+          gh pr list --head master --json number,baseRefName,isCrossRepository \
+            --jq ".[] | select((.isCrossRepository | not) and .baseRefName != \"$branch\") | .number" |
+            while read -r number; do
+              gh pr close "$number" --comment "Replaced by a release from $branch."
+            done
+
+          if git merge-base --is-ancestor master "origin/$branch"; then
+            echo "Everything is already in $branch."
+            exit
+          fi
+
+          version=$(.github/scripts/release.sh version "$branch" "origin/$branch" master)
+          if [ -z "$version" ]; then
+            echo "Nothing to release."
+            exit
+          fi
+
+          {
+            if blocked=$(.github/scripts/release.sh check "$branch" "origin/$branch" master); then
+              echo "Merge this to release $version."
+            else
+              echo "> [!WARNING]"
+              sed 's/^/> /' <<<"$blocked"
+            fi
+            echo
+            .github/scripts/release.sh notes "$branch" "origin/$branch" master
+          } > "$RUNNER_TEMP/body.md"
+
+          number=$(gh pr list --head master --base "$branch" --json number,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | .number')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head master --base "$branch" --title "Release $version" \
+              --body-file "$RUNNER_TEMP/body.md"
+          fi

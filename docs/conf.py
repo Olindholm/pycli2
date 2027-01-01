@@ -46,8 +46,15 @@ autoapi_options = [
     "members",
     "undoc-members",
     "show-inheritance",
-    "imported-members",  # Document what packages re-export, e.g. pycli2.run.
+    "imported-members",  # Document what packages re-export, not only where it is defined.
 ]
+
+
+# Lets links to sections of included Markdown files work.
+myst_heading_anchors = 3
+
+# The text of the Apache License skips a level of headings.
+suppress_warnings = ["myst.header"]
 
 
 # The suffix(es) of source filenames.

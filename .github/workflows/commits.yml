@@ -1,0 +1,50 @@
+name: Commits
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [master, "v[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  # Uses the hook that also runs locally, so that they always agree.
+  conventional-commits:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    env:
+      BASE: ${{ github.event.pull_request.base.ref }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # Squashed into a commit with this title, to which GitHub adds the number.
+      - name: Check title
+        if: ${{ github.event.pull_request.base.ref == 'master' }}
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "$TITLE (#$NUMBER)" > "$RUNNER_TEMP/message"
+          pipx run pre-commit run committed --hook-stage commit-msg \
+            --commit-msg-filename "$RUNNER_TEMP/message"
+
+      # Not squashed, so every commit counts.
+      - name: Check commits
+        if: ${{ github.event.pull_request.base.ref != 'master' }}
+        run: |
+          failed=0
+          for commit in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
+            git log -1 --format=%B "$commit" > "$RUNNER_TEMP/message"
+            pipx run pre-commit run committed --hook-stage commit-msg \
+              --commit-msg-filename "$RUNNER_TEMP/message" ||
+              { echo "::error::Fix the message of $commit"; failed=1; }
+          done
+          exit $failed
+
+      - name: Check for breaking changes
+        if: ${{ github.event.pull_request.base.ref != 'master' }}
+        run: .github/scripts/release.sh check "$BASE" "$BASE_SHA" "$HEAD_SHA"

@@ -15,11 +15,10 @@ from collections.abc import Set as AbstractSet
 from enum import Enum
 from inspect import Parameter, Signature, cleandoc, signature
 from types import NoneType, UnionType
-from typing import Annotated, Any, Literal, TypeVar, Union, get_args, get_origin
+from typing import Annotated, Any, Literal, TypeVar, Union, get_args, get_origin, override
 
 from pydantic import BeforeValidator, PydanticUserError, TypeAdapter, ValidationError
 from pydantic_core import SchemaError
-from typing_extensions import override
 
 R = TypeVar("R")
 """Return type of a function."""
@@ -48,7 +47,7 @@ The double ones are flags of their own, not repetitions.
 """
 
 
-def parse_func_args(
+def parse_func_args(  # noqa: UP047 # Sphinx AutoAPI can't read type parameters here.
     *callables: Func[R],
     args: Sequence[str] | None,
     prog: str | None = None,
@@ -208,7 +207,9 @@ def _escape_help(text: str) -> str:
     return text.replace("%", "%%")
 
 
-def _format_funcs(*callables: Func[R]) -> dict[str, tuple[Func[R], Signature]]:
+def _format_funcs(  # noqa: UP047
+    *callables: Func[R],
+) -> dict[str, tuple[Func[R], Signature]]:
     funcs: dict[str, tuple[Func[R], Signature]] = {}
     for callable in callables:
         name = callable.__name__
@@ -407,7 +408,7 @@ class MapAction(Action):
 
             if k in map:
                 msg = f"Mapping key {k} was provided more than once. Last value will be used."
-                logging.warning(msg)
+                logging.warning(msg)  # noqa: LOG015
 
             map[k] = v
 
@@ -443,7 +444,7 @@ def get_types(*annotations: type) -> tuple[type, ...]:
             types.append(origin)
 
         elif annotation is Any:
-            # Any is not a class until Python 3.11.
+            # Accepts everything, like object.
             types.append(object)
 
         else:

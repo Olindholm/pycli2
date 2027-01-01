@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>Olindholm/groundwork"]
+  "extends": [
+    "github>Olindholm/groundwork"
+  ],
+  "baseBranchPatterns": [
+    "$default",
+    "github-pages"
+  ],
+  "semanticCommits": "enabled"
 }

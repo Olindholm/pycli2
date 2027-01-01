@@ -35,7 +35,7 @@ from pycli2.parser import get_types
         # Literals
         (Literal["red", "blue"], (str,)),
         (Literal["red"] | None, (str, NoneType)),
-        (Literal["auto", 1, 2, None], (str, int, NoneType)),
+        (Literal["auto", 1, 2, None], (str, int, NoneType)),  # noqa: PYI061
         (list[Literal["red", "blue"]], (list,)),
         # Any
         (Any, (object,)),
