@@ -24,10 +24,10 @@ version = release = os.environ.get("PACKAGE_VERSION", "dev")
 
 # -- Changelog ---------------------------------------------------------------
 
-# Written by the release workflow, from the notes of all releases.
-changelog = DOCS_DIR / "changelog.md"
+# Written by the release workflow, from the Git history. Included in changelog.md.
+changelog = DOCS_DIR / "_changelog.md"
 if not changelog.exists():
-    changelog.write_text("# Changelog\n\nOnly included in the documentation of a release.\n")
+    changelog.write_text("The newest versions are only listed in the documentation of a release.\n")
 
 
 # -- General configuration ---------------------------------------------------
@@ -83,7 +83,14 @@ language = "en"
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ["Thumbs.db", ".DS_Store", ".ipynb_checkpoints", "adr", "agents"]
+exclude_patterns = [
+    "Thumbs.db",
+    ".DS_Store",
+    ".ipynb_checkpoints",
+    "_changelog.md",
+    "adr",
+    "agents",
+]
 
 
 # -- Options for HTML output -------------------------------------------------
