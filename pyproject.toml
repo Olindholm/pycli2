@@ -21,7 +21,7 @@ Source = "https://github.com/Olindholm/pycli2.git"
 
 [dependency-groups]
 # Add the project's own tools here.
-dev = ["pytest-asyncio==1.2.0", "semver==3.0.4", { include-group = "groundwork" }]
+dev = ["pytest-asyncio==1.5.0", "semver==3.2.2", { include-group = "groundwork" }]
 
 # The versions are updated by groundwork. Change them there, since changes here can cause conflicts.
 groundwork = [
