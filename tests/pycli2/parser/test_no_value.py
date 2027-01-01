@@ -22,14 +22,14 @@ def test_flag_gives_value(annotation: Any, args: Sequence[str], value: bool) -> 
 
     func.__annotations__["dry_run"] = annotation
 
-    assert parse_func_args(func, args=["func", *args]) == (func, {"dry_run": value})
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, {"dry_run": value})
 
 
 @pytest.mark.parametrize("arg, value", [("--no-color", True), ("--no-no-color", False)])
 def test_name_starting_with_no(arg: str, value: bool) -> None:
     def func(no_color: bool) -> None: ...
 
-    assert parse_func_args(func, args=["func", arg]) == (func, {"no_color": value})
+    assert parse_func_args(func, args=["func", arg])[:2] == (func, {"no_color": value})
 
 
 def test_negated_flag_clash() -> None:
@@ -55,4 +55,4 @@ def test_negated_flag_clash() -> None:
 def test_default(default: bool | None) -> None:
     def func(json: bool | None = default) -> None: ...
 
-    assert parse_func_args(func, args=["func"]) == (func, {"json": default})
+    assert parse_func_args(func, args=["func"])[:2] == (func, {"json": default})

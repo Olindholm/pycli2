@@ -61,7 +61,7 @@ def test_flag_sets_level(flag: str, logged: list[str], capsys: CaptureFixture[st
 
     captured = capsys.readouterr()
     assert captured.out == "printed\nresult\n"
-    assert [line.split(":")[-1] for line in captured.err.splitlines()] == logged
+    assert captured.err.splitlines() == logged
 
 
 @pytest.mark.parametrize(
@@ -115,6 +115,20 @@ def test_existing_handler_is_kept(
     assert capsys.readouterr().err == output
 
 
+def test_function_can_configure_logging(capsys: CaptureFixture[str]) -> None:
+    def func(opts: dict[str, str]) -> None:
+        logging.basicConfig(format="app %(message)s", level="INFO")
+        logging.getLogger("func").info("info")
+
+    with fresh_logging():
+        # Not even PyCLI2's own warning about the repeated key may configure logging first.
+        assert run_status(func, args=["func", "--opts", "a=1", "a=2"]) == 0
+
+    warning, info = capsys.readouterr().err.splitlines()
+    assert warning == "Mapping key a was provided more than once. Last value will be used."
+    assert info == "app info"
+
+
 @pytest.mark.parametrize("flags, warns", [([], True), (["-q"], False)])
 def test_level_applies_to_parsing(
     flags: list[str], warns: bool, capsys: CaptureFixture[str]
@@ -151,8 +165,8 @@ def test_flag_is_only_accepted_before_function(flag: str, capsys: CaptureFixture
     [
         (["func"], "False 1\n"),
         (["func", "--verbose", "--quiet", "2"], "True 2\n"),
-        (["--verbose", "func"], "INFO:func:info\nFalse 1\n"),
-        (["--verbose", "func", "--verbose", "--quiet", "2"], "INFO:func:info\nTrue 2\n"),
+        (["--verbose", "func"], "info\nFalse 1\n"),
+        (["--verbose", "func", "--verbose", "--quiet", "2"], "info\nTrue 2\n"),
         (["--quiet", "func", "--no-verbose", "--quiet", "2"], "False 2\n"),
     ],
 )

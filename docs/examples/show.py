@@ -1,10 +1,9 @@
 import pycli2
 
 
-def show(details: dict[str, str]) -> None:
+def show(details: dict[str, str]) -> str:
     """Shows all details."""
-    for key, value in details.items():
-        print(f"{key} is {value}")
+    return "\n".join(f"{key} is {value}" for key, value in details.items())
 
 
 if __name__ == "__main__":

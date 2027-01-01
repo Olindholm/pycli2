@@ -8,6 +8,10 @@ used from the CLI as it is, without a wrapper that prints its result.
 so it is 0 whatever the function returned. If the function raises, the exception propagates unchanged
 and no result is printed. A function sets another exit status with `sys.exit`.
 
+The CLI user can ask for JSON instead, with `--outs json`. Another program then reads the result, which
+makes two exceptions: `None` is printed as `null`, so that there always is a JSON document, and the exit
+status is 1 if the function completed but its result could not be encoded, so that the program notices.
+
 ## Considered Options
 
 - **Return the value**, as `run` did before. The result is then not shown unless every program prints

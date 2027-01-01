@@ -21,7 +21,10 @@ def test_simple() -> None:
     args = ["--a", "Hello", "--b", "2", "--c", "9.8"]
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, {"a": "Hello", "b": 2, "c": 9.8})
+    assert parse_func_args(func, args=["func", *args])[:2] == (
+        func,
+        {"a": "Hello", "b": 2, "c": 9.8},
+    )
 
 
 @pytest.mark.parametrize(
@@ -38,7 +41,7 @@ def test_union(args: Sequence[str], vars: dict[str, Any]) -> None:
     def func(loc: AnyUrl | Path) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, vars)
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, vars)
 
 
 def test_defaults() -> None:
@@ -48,7 +51,7 @@ def test_defaults() -> None:
     args = ["--a", "Override"]
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, {"a": "Override", "b": 22})
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, {"a": "Override", "b": 22})
 
 
 def test_required(capsys: CaptureFixture[str]) -> None:
@@ -79,7 +82,7 @@ def test_parse_args_tuple(args: Sequence[str], vars: dict[str, Any]) -> None:
     def func(names: tuple[str, ...]) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, vars)
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, vars)
 
 
 @pytest.mark.parametrize(
@@ -95,7 +98,7 @@ def test_parse_args_tuple_none(args: Sequence[str], vars: dict[str, Any]) -> Non
     def func(names: tuple[str, ...] | None = None) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, vars)
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, vars)
 
 
 @pytest.mark.parametrize(
@@ -110,7 +113,7 @@ def test_list(args: Sequence[str], vars: dict[str, Any]) -> None:
     def func(names: list[str]) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, vars)
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, vars)
 
 
 @pytest.mark.parametrize(
@@ -126,7 +129,7 @@ def test_list_none(args: Sequence[str], vars: dict[str, Any]) -> None:
     def func(names: list[str] | None = None) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, vars)
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, vars)
 
 
 @pytest.mark.parametrize(
@@ -141,7 +144,7 @@ def test_set(args: Sequence[str], vars: dict[str, Any]) -> None:
     def func(names: set[str]) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, vars)
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, vars)
 
 
 @pytest.mark.parametrize(
@@ -157,7 +160,7 @@ def test_set_none(args: Sequence[str], vars: dict[str, Any]) -> None:
     def func(names: set[str] | None = None) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, vars)
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, vars)
 
 
 @pytest.mark.parametrize(
@@ -175,7 +178,7 @@ def test_frozenset_and_abstract_set(annotation: Any, args: Sequence[str]) -> Non
     func.__annotations__["names"] = annotation
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, {"names": {"Thor", "Odin"}})
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, {"names": {"Thor", "Odin"}})
 
 
 @pytest.mark.parametrize(
@@ -196,7 +199,7 @@ def test_dict(args: Sequence[str], vars: dict[str, Any]) -> None:
     def func(genders: dict[str, str]) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, vars)
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, vars)
 
 
 @pytest.mark.parametrize(
@@ -218,7 +221,7 @@ def test_dict_none(args: Sequence[str], vars: dict[str, Any]) -> None:
     def func(genders: dict[str, str] | None = None) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (func, vars)
+    assert parse_func_args(func, args=["func", *args])[:2] == (func, vars)
 
 
 @pytest.mark.parametrize(
@@ -236,7 +239,7 @@ def test_dict_value_separators(values: Sequence[str], expected: dict[str, str]) 
     def show(opts: dict[str, str]) -> None: ...
 
     args = ["show", "--opts", *values]
-    assert parse_func_args(show, args=args) == (show, {"opts": expected})
+    assert parse_func_args(show, args=args)[:2] == (show, {"opts": expected})
 
 
 @pytest.mark.parametrize("values", [["invalid"], ["key=value", "invalid"]])
@@ -277,9 +280,9 @@ def test_collection_default(
     original = copy(default)
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", "--x", *values]) == (func, {"x": expected})
+    assert parse_func_args(func, args=["func", "--x", *values])[:2] == (func, {"x": expected})
     assert default == original
-    assert parse_func_args(func, args=["func"]) == (func, {"x": original})
+    assert parse_func_args(func, args=["func"])[:2] == (func, {"x": original})
 
 
 @pytest.mark.parametrize(
@@ -302,7 +305,7 @@ def test_default_is_unchanged(annotation: Any, default: Any) -> None:
     func.__annotations__["x"] = annotation
 
     # Act
-    _, kwargs = parse_func_args(func, args=["func"])
+    _, kwargs, _ = parse_func_args(func, args=["func"])
 
     # Assert
     assert kwargs["x"] is default
@@ -405,7 +408,7 @@ def test_bytes(annotation: Any, expected: Any) -> None:
     func.__annotations__["x"] = annotation
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", "--x", "Hello"]) == (func, {"x": expected})
+    assert parse_func_args(func, args=["func", "--x", "Hello"])[:2] == (func, {"x": expected})
 
 
 @pytest.mark.parametrize(
@@ -427,7 +430,7 @@ def test_annotated_collections(annotation: Any, args: Sequence[str], value: Any)
     func.__annotations__["x"] = annotation
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", "--x", *args]) == (func, {"x": value})
+    assert parse_func_args(func, args=["func", "--x", *args])[:2] == (func, {"x": value})
 
     with pytest.raises(SystemExit) as einfo:
         parse_func_args(func, args=["func", "--x", args[0]])
@@ -466,7 +469,7 @@ def test_typing_generics() -> None:
     args = ["--names", "Thor", "Odin", "--ages", "Thor=30", "--id", "abc"]
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", *args]) == (
+    assert parse_func_args(func, args=["func", *args])[:2] == (
         func,
         {"names": ["Thor", "Odin"], "ages": {"Thor": 30}, "id": "abc", "limit": None},
     )
@@ -507,7 +510,7 @@ def test_literal(annotation: Any, values: list[str], expected: Any) -> None:
     func.__annotations__["x"] = annotation
 
     # Act
-    _, kwargs = parse_func_args(func, args=["func", "--x", *values])
+    _, kwargs, _ = parse_func_args(func, args=["func", "--x", *values])
 
     # Assert
     assert kwargs == {"x": expected}
@@ -542,7 +545,7 @@ def test_any() -> None:
     def func(x: Any) -> None: ...
 
     # Act & Assert
-    assert parse_func_args(func, args=["func", "--x", "1"]) == (func, {"x": "1"})
+    assert parse_func_args(func, args=["func", "--x", "1"])[:2] == (func, {"x": "1"})
 
 
 @pytest.mark.parametrize("args", [["--help"], ["paint", "--help"]])
