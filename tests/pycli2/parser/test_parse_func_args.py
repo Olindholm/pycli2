@@ -63,7 +63,7 @@ def test_required(capsys: CaptureFixture[str]) -> None:
 
     assert einfo.value.code == 2
 
-    _, stderr = capsys.readouterr()
+    _stdout, stderr = capsys.readouterr()
     assert "the following arguments are required: --a" in stderr
 
 

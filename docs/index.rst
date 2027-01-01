@@ -9,6 +9,6 @@ Python library to easily parse function arguments from CLI.
    getstarted
    types
    reference
-   Changelog <https://github.com/Olindholm/pycli2/releases>
+   changelog
    contributing
    license

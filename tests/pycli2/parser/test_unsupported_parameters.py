@@ -1,4 +1,4 @@
-from typing import Annotated, Any, NewType, TypeVar
+from typing import Annotated, Any, NewType
 
 import pytest
 from pydantic import Field
@@ -6,7 +6,6 @@ from pydantic import Field
 from pycli2.parser import parse_func_args
 
 UserId = NewType("UserId", int)
-T = TypeVar("T")
 
 
 class Unsupported: ...
@@ -30,7 +29,7 @@ def new_type_none(bad_param: UserId | None = None) -> None: ...
 def new_type_list(bad_param: list[UserId]) -> None: ...
 
 
-def type_var(bad_param: T) -> None: ...  # noqa: UP047
+def type_var[T](bad_param: T) -> None: ...
 
 
 def unannotated(bad_param) -> None: ...  # type: ignore[no-untyped-def]
@@ -67,7 +66,7 @@ def invalid_pattern(bad_param: InvalidPattern) -> None: ...
         (new_type, f"{UserId!r} is not a class"),
         (new_type_none, f"{UserId!r} is not a class"),
         (new_type_list, f"{UserId!r} is not a class"),
-        (type_var, "~T is not a class"),
+        (type_var, "T is not a class"),
         (unannotated, "it has no type annotation"),
         (unannotated_default, "it has no type annotation"),
         (var_positional, "variadic positional parameters are not supported"),

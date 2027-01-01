@@ -35,10 +35,11 @@ from pycli2.parser import get_types
         # Literals
         (Literal["red", "blue"], (str,)),
         (Literal["red"] | None, (str, NoneType)),
+        # None as a value of the Literal itself, which is not the same as `Literal[...] | None`.
         (Literal["auto", 1, 2, None], (str, int, NoneType)),  # noqa: PYI061
         (list[Literal["red", "blue"]], (list,)),
         # Any
-        (Any, (object,)),
+        (Any, (Any,)),
         # Annotated
         (Annotated[int, "metadata"], (int,)),
         (Annotated[list[int], "metadata"], (list,)),

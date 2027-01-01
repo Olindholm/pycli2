@@ -22,6 +22,14 @@ copyright = f"2025, {author}"
 version = release = os.environ.get("PACKAGE_VERSION", "dev")
 
 
+# -- Changelog ---------------------------------------------------------------
+
+# Written by the release workflow, from the notes of all releases.
+changelog = DOCS_DIR / "changelog.md"
+if not changelog.exists():
+    changelog.write_text("# Changelog\n\nOnly included in the documentation of a release.\n")
+
+
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 

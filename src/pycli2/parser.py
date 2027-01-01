@@ -20,6 +20,8 @@ from typing import Annotated, Any, Literal, TypeVar, Union, get_args, get_origin
 from pydantic import BeforeValidator, PydanticUserError, TypeAdapter, ValidationError
 from pydantic_core import SchemaError
 
+logger = logging.getLogger(__name__)
+
 R = TypeVar("R")
 """Return type of a function."""
 
@@ -47,7 +49,7 @@ The double ones are flags of their own, not repetitions.
 """
 
 
-def parse_func_args(  # noqa: UP047 # Sphinx AutoAPI can't read type parameters here.
+def parse_func_args(  # noqa: UP047 # Sphinx can't parse the fix until version 9.
     *callables: Func[R],
     args: Sequence[str] | None,
     prog: str | None = None,
@@ -207,10 +209,8 @@ def _escape_help(text: str) -> str:
     return text.replace("%", "%%")
 
 
-def _format_funcs(  # noqa: UP047
-    *callables: Func[R],
-) -> dict[str, tuple[Func[R], Signature]]:
-    funcs: dict[str, tuple[Func[R], Signature]] = {}
+def _format_funcs[T](*callables: Func[T]) -> dict[str, tuple[Func[T], Signature]]:
+    funcs: dict[str, tuple[Func[T], Signature]] = {}
     for callable in callables:
         name = callable.__name__
 
@@ -408,7 +408,7 @@ class MapAction(Action):
 
             if k in map:
                 msg = f"Mapping key {k} was provided more than once. Last value will be used."
-                logging.warning(msg)  # noqa: LOG015
+                logger.warning(msg)
 
             map[k] = v
 
@@ -420,7 +420,7 @@ def get_types(*annotations: type) -> tuple[type, ...]:
 
     Unions are split into their members, and generics are reduced to their origin. E.g.
     ``list[int] | None`` becomes ``(list, NoneType)``. Literals are reduced to the types of their
-    values, ``Any`` to ``object``, and ``Annotated`` to the type without its metadata.
+    values, and ``Annotated`` to the type without its metadata.
 
     Raises:
         TypeError: If an annotation is not a class, e.g. a ``NewType``.
@@ -442,10 +442,6 @@ def get_types(*annotations: type) -> tuple[type, ...]:
 
         elif origin is not None:
             types.append(origin)
-
-        elif annotation is Any:
-            # Accepts everything, like object.
-            types.append(object)
 
         else:
             _require_class(annotation)

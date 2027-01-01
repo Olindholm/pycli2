@@ -60,6 +60,7 @@ def get_help(capsys: CaptureFixture[str], func: Func[Any], *args: str) -> str:
         (Point, "KEY=VALUE"),
         # Literals show their values, as entered in the CLI
         (Literal["red", "blue"], "{red,blue}"),
+        # None as a value of the Literal itself, which is not the same as `Literal[...] | None`.
         (Literal["auto", 1, None], "{auto,1}"),  # noqa: PYI061
         (Literal[Color.RED], "{red}"),
         (list[Literal[1, 2]] | None, "{1,2}"),
