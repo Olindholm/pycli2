@@ -101,7 +101,7 @@ if [ "$package" = true ]; then
     rules: ([{type: "deletion"}, {type: "non_fast_forward"}] + $rules)
   }' | ruleset
 
-  # Lets workflows open the pull requests for releases and backports.
+  # Lets workflows open the pull requests for releases and cherry-picks.
   gh api --silent --method PUT "repos/$repo/actions/permissions/workflow" \
     -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
   echo "Allowed workflows to open pull requests"

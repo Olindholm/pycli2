@@ -13,7 +13,7 @@ concurrency: release-${{ github.ref_name }}
 jobs:
   check:
     name: Check
-    uses: ./.github/workflows/python-0-check.yml
+    uses: ./.github/workflows/python-check.yml
 
   version:
     name: Determine Version
