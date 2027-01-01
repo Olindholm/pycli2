@@ -5,7 +5,7 @@ on:
   # Changes to the code which builds the site.
   push:
     branches: [github-pages]
-  # Called by python-2-deploy.yml on master after each release.
+  # Called by python-1-release.yml on Major Branches after each release.
   workflow_call: {}
 
 permissions:
@@ -21,11 +21,13 @@ jobs:
   build:
     name: Build Documentation Site
     runs-on: ubuntu-latest
+    outputs:
+      found: ${{ steps.download.outputs.found }}
 
     steps:
       - uses: actions/checkout@v5
         with:
-          # When called, the default is the release tag of the caller.
+          # When called, the default is the Major Branch of the caller.
           ref: github-pages
 
       - uses: actions/setup-python@v5
@@ -33,6 +35,7 @@ jobs:
           python-version: "3.x"
 
       - name: Download documentation of all releases
+        id: download
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -45,14 +48,23 @@ jobs:
             | .tag_name
           ' > tags.txt
 
+          # The branch is created before the first release.
+          if [ ! -s tags.txt ]; then
+            echo "::notice::Nothing to deploy, since no release has documentation yet."
+            exit
+          fi
+          echo "found=true" >> "$GITHUB_OUTPUT"
+
           while read -r TAGNAME; do
             gh release download "$TAGNAME" --pattern "docs-*.tar.gz" --dir archives/
           done < tags.txt
 
       - name: Build site
+        if: ${{ steps.download.outputs.found }}
         run: python build_docs_site.py archives/ site/
 
       - name: Upload
+        if: ${{ steps.download.outputs.found }}
         uses: actions/upload-pages-artifact@v4
         with:
           path: site/
@@ -61,6 +73,7 @@ jobs:
     name: Publish Documentation to GitHub Pages
     runs-on: ubuntu-latest
     needs: [build]
+    if: ${{ needs.build.outputs.found }}
 
     permissions:
       pages: write

@@ -1,8 +1,9 @@
 # Documentation site
 
-This branch contains the code which builds the documentation site of
-[pycli2](https://github.com/Olindholm/pycli2). It shares no history with `master`, and must never be
-merged into it. The built site is **not** stored here, nor in any other branch.
+This branch contains the code which builds the
+[documentation site](https://olindholm.github.io/pycli2/) of pycli2. It shares no
+history with `master`, and must never be merged into it. The built site is
+**not** stored here, nor in any other branch.
 
 The documentation of every release is published to GitHub Pages:
 
@@ -16,8 +17,8 @@ The documentation of every release is published to GitHub Pages:
 
 ## How it works
 
-1. `python-2-deploy.yml` on `master` builds the documentation of a release, and attaches it to the
-   GitHub release as `docs-X.Y.Z.tar.gz`. It then calls `deploy.yml` on this branch.
+1. `python-1-release.yml` on a Major Branch, such as `v1`, builds the documentation of a release, and
+   attaches it to the GitHub release as `docs-X.Y.Z.tar.gz`. It then calls `deploy.yml` on this branch.
 2. `deploy.yml` downloads the archives of **all** releases, and runs `build_docs_site.py` to combine
    them into one site.
 3. The site is deployed, replacing the previous one. If anything fails, the previous one stays up.
@@ -29,6 +30,10 @@ rebuilding old documentation, only running `deploy.yml` again.
 All links are relative, so the site works both at `github.io/pycli2/` and on a custom domain.
 
 ### Making changes
+
+The files come from [groundwork](https://github.com/Olindholm/groundwork), which all packages share.
+Make changes there, unless they are only for this package. To get the newest version, run
+`uvx copier update` on a branch created from `github-pages`, if Renovate hasn't already.
 
 Open a pull request against `github-pages`. Merging it deploys the site.
 
@@ -61,7 +66,7 @@ change and links keep working.
 
 The limits are listed in the
 [GitHub documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
-Sizes were measured on v0.1.22.
+Sizes were measured on PyCLI2 v0.1.22.
 
 ### No support for versions: solved
 
@@ -79,8 +84,7 @@ in several formats. We remove the legacy formats and keep `woff2`, which all cur
 | **Without legacy fonts (used)**   | 2.3 MB      | ~440                      |
 | Also sharing fonts among versions | ~0.4 MB     | ~2400                     |
 
-At the pace so far (17 versions in 13 months) this lasts for decades. Sharing fonts is not worth the
-complexity yet, but is the next step if needed.
+Sharing fonts is not worth the complexity yet, but is the next step if needed.
 
 The build fails at 800 MB, about 350 versions, so that we find out while there is still margin.
 
@@ -106,9 +110,9 @@ Deleting a GitHub release, or its `docs-*.tar.gz`, removes that version from the
 deployment. It can be recreated from the git tag, by building the documentation and attaching it to
 the release again.
 
-### Some early versions are missing: accepted
+### Releases without an archive are missing: accepted
 
-Releases before v0.1.13 have no documentation archive, and are not on the site. Attaching a
+Releases from before the package had documentation are not on the site. Attaching a
 `docs-X.Y.Z.tar.gz`, with the built documentation in `html/`, to such a release would add it.
 
 ### No server configuration: accepted
@@ -118,28 +122,31 @@ redirect from `/` is an HTML page.
 
 ## Setup
 
-Needed once, in the repository settings:
+The script `.github/scripts/github-settings.sh` on `master` applies the settings:
 
-1. Under _Pages_, set _Source_ to _GitHub Actions_. Not to _Deploy from a branch_, which would publish the
-   code in this branch instead of the documentation.
-2. Under _Environments_ > _github-pages_, allow deployments from:
-   - the tags `v*`, for releases.
-   - the branch `github-pages`, for changes to this branch.
-3. Optionally, use a custom domain:
-   1. Verify the domain under _Pages_ in the GitHub **account** settings, so that nobody else can
-      claim it for their site.
-   2. Set it as custom domain under _Pages_ in the repository settings.
-   3. Add a DNS `CNAME` record from it to `olindholm.github.io`.
-   4. Enable _Enforce HTTPS_, once GitHub has issued the certificate.
+- Under _Pages_, _Source_ is _GitHub Actions_. Not _Deploy from a branch_, which would publish the
+  code in this branch instead of the documentation.
+- Under _Environments_ > _github-pages_, deployments are allowed from:
+  - Major Branches, for releases.
+  - the branch `github-pages`, for changes to this branch.
+- This branch is protected.
 
-   The `github.io` address then redirects to the custom domain, so existing links keep working.
+Optionally, use a custom domain:
+
+1. Verify the domain under _Pages_ in the GitHub **account** settings, so that nobody else can
+   claim it for their site.
+2. Set it as custom domain under _Pages_ in the repository settings.
+3. Add a DNS `CNAME` record from it to `olindholm.github.io`.
+4. Enable _Enforce HTTPS_, once GitHub has issued the certificate.
+
+The `github.io` address then redirects to the custom domain, so existing links keep working.
 
 ## Run locally
 
 Build and view the site:
 
 ```sh
-gh release download v0.1.22 --pattern "docs-*.tar.gz" --dir dist/archives
+gh release download --pattern "docs-*.tar.gz" --dir dist/archives
 python build_docs_site.py dist/archives dist/site
 python -m http.server --directory dist/site
 ```

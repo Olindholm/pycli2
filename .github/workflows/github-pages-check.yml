@@ -28,6 +28,14 @@ jobs:
       - name: Test with pytest
         run: pytest
 
+      # Renovate adds this line before it runs Copier, which removes it.
+      - name: Check for a failed update of groundwork
+        run: |
+          if grep "^#copier updated" .copier-answers.yml; then
+            echo '::error::The update failed. Run "copier update" on this branch.'
+            exit 1
+          fi
+
   # Has the same name as on master, so that the same branch rules can require it.
   ci-passed:
     name: CI Passed
