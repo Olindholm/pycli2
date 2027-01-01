@@ -13,7 +13,7 @@ concurrency: release-${{ github.ref_name }}
 jobs:
   check:
     name: Check
-    uses: ./.github/workflows/python-0-check.yml
+    uses: ./.github/workflows/python-check.yml
 
   version:
     name: Determine Version
@@ -41,8 +41,6 @@ jobs:
       TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0 # For the changelog.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -58,7 +56,6 @@ jobs:
 
       - name: Build documentation
         run: |
-          .github/scripts/changelog.sh "$GITHUB_REF_NAME" "$TAG" > docs/_changelog.md
           export PACKAGE_VERSION=${TAG#v}
           uv pip install --system . --group dev
           sphinx-build -M html docs/ build/docs/

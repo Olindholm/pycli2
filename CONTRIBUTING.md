@@ -167,13 +167,39 @@ package is made the same way, with either `v0` or `v1`. Until then, nothing is r
 
 ### Fixing an older release
 
-Fix the bug on `master` first, and add a label such as `backport v1` to the pull request, before or
-after merging it. This opens a pull request that copies the fix to that Major Branch. If there are
-conflicts, it is a draft that says how to resolve them.
+Fix the bug on `master` first. After merging it, comment on the pull request with the Major Branches
+to copy it to:
+
+```text
+/cherry-pick v1
+```
+
+This opens a pull request to each of them, and merging it releases the fix. If there are conflicts,
+it is a draft that says how to resolve them. Only comments from people with write access count.
+
+You can also run the script that this uses. It takes commits too, and doesn't change your own files
+and branches:
+
+```sh
+.github/scripts/cherry-pick.sh 123 v1
+.github/scripts/cherry-pick.sh 1a2b3c4 v1 v2
+```
+
+This also works for the newest Major Branch, to release a fix without everything else on `master`.
 
 If the bug is no longer on `master`, open a pull request with the fix directly to the Major Branch.
 There, every commit counts and not only the title, so give the fix a single `fix:` commit and use
 types that release nothing for the others.
+
+If a fix was made on a Major Branch first, copy it from there in the same way, to `master` too:
+
+```text
+/cherry-pick v1 master
+```
+
+A pull request is copied as a single commit with its title, so give it a title that could be used on
+`master`. Keep the lines `(cherry picked from commit ...)` in the description of the new pull
+request. They stop the fix from being released twice.
 
 GitHub doesn't start the checks by itself on pull requests that were opened automatically. Click
 _Approve workflows to run_ in them.

@@ -41,12 +41,25 @@ merge=$(GIT_AUTHOR_NAME=release GIT_AUTHOR_EMAIL=release@localhost \
   git commit-tree "$1^{tree}" "${parents[@]}" -m "Merge unreleased commits" 2>/dev/null)
 range=${latest:+$latest..}$merge
 
-# Leave out the originals of commits that were backported, since the backport is what gets listed.
+# The commits that messages say they were copied from, by cherry-pick.sh or git cherry-pick -x.
+origins() { sed -n 's/^(cherry picked from commit \([0-9a-f]\{40\}\))\r\{0,1\}$/\1/p'; }
+
+# Leave out the originals of commits that were cherry-picked, since the copy is what gets listed.
 skip=()
 while read -r commit; do
   skip+=(--skip-commit "$commit")
-done < <(git log --format=%B "$merge" |
-  sed -n 's/^(cherry picked from commit \([0-9a-f]\{40\}\))\r\{0,1\}$/\1/p' | sort -u)
+done < <(git log --format=%B "$merge" | origins | sort -u)
+
+# Leave out copies of what is already released, such as a fix that was made on this Major Branch and
+# then copied to master.
+if [ -n "$latest" ]; then
+  released=$(git rev-list "$latest" && git log --format=%B "$latest" | origins)
+  while read -r commit; do
+    if git log -1 --format=%B "$commit" | origins | grep -Fxf <(echo "$released") >/dev/null; then
+      skip+=(--skip-commit "$commit")
+    fi
+  done < <(git log --grep='^(cherry picked from commit ' --format=%H "$range")
+fi
 
 changes() {
   git_cliff "${skip[@]}" --context "$range" | jq --raw-output "[.[].commits[]] | $1"

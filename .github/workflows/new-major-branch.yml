@@ -10,7 +10,6 @@ permissions:
   actions: write
   checks: read
   contents: write
-  issues: write
 
 concurrency: new-major-branch
 
@@ -58,8 +57,7 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/git/refs" \
             -f ref="refs/heads/$BRANCH" -f sha="$(git rev-parse HEAD)"
-          gh label create "backport $BRANCH" --force --description "Copy this change to $BRANCH"
 
       # Branches created by a workflow don't start others.
       - name: Release
-        run: gh workflow run python-1-release.yml --ref "$BRANCH"
+        run: gh workflow run python-release.yml --ref "$BRANCH"
